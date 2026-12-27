@@ -67,3 +67,83 @@ export async function fetchRaw(url: string): Promise<string> {
   if (!res.ok) throw new Error(`raw.githubusercontent.com: HTTP ${res.status}`);
   return res.text();
 }
+
+// --- helpers del indexador -------------------------------------------------
+
+function apiHeaders(): Record<string, string> {
+  return {
+    Accept: "application/vnd.github+json",
+    // GitHub exige User-Agent; sin él responde 403.
+    "User-Agent": "mcp-daw",
+  };
+}
+
+export interface RepoMeta {
+  defaultBranch: string;
+}
+
+/** Metadatos del repo: de aquí sale la rama por defecto (main, master…). */
+export async function fetchRepoMeta(repo: string): Promise<RepoMeta> {
+  const res = await fetch(`https://api.github.com/repos/${repo}`, {
+    headers: apiHeaders(),
+  });
+  if (res.status === 403 || res.status === 429) {
+    throw new Error(
+      "GitHub ha limitado las peticiones (rate limit). Inténtalo de nuevo en unos minutos.",
+    );
+  }
+  if (!res.ok) throw new Error(`GitHub API: HTTP ${res.status}`);
+  const data = (await res.json()) as { default_branch?: string };
+  return { defaultBranch: data.default_branch ?? "main" };
+}
+
+export interface TreeBlob {
+  path: string;
+  sha: string;
+}
+
+/**
+ * Árbol completo del repo (una llamada). Es el que permite el reindexado
+ * incremental: al comparar estos SHA con los guardados solo se descarga lo
+ * que cambió. Si GitHub trunca el árbol (repos muy grandes) se indica en el
+ * resultado para no dar por bueno un diff incompleto.
+ */
+export async function fetchTreeBlobs(
+  repo: string,
+  branch: string,
+): Promise<{ blobs: TreeBlob[]; truncado: boolean }> {
+  const res = await fetch(
+    `https://api.github.com/repos/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`,
+    { headers: apiHeaders() },
+  );
+  if (res.status === 403 || res.status === 429) {
+    throw new Error(
+      "GitHub ha limitado las peticiones (rate limit). Inténtalo de nuevo en unos minutos.",
+    );
+  }
+  if (!res.ok) throw new Error(`GitHub API: HTTP ${res.status}`);
+
+  const data = (await res.json()) as {
+    tree?: Array<{ path?: string; sha?: string; type?: string }>;
+    truncated?: boolean;
+  };
+  const blobs = (data.tree ?? [])
+    .filter((t) => t.type === "blob" && t.path && t.sha)
+    .map((t) => ({ path: t.path as string, sha: t.sha as string }));
+  return { blobs, truncado: data.truncated === true };
+}
+
+/** Contenido de un fichero desde la rama (fuera de la API, sin cuota). */
+export async function fetchRawFile(
+  repo: string,
+  branch: string,
+  path: string,
+): Promise<string | null> {
+  const ruta = path.split("/").map(encodeURIComponent).join("/");
+  const res = await fetch(
+    `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(branch)}/${ruta}`,
+  );
+  if (res.status === 404) return null; // borrado entre medias: no es un error
+  if (!res.ok) throw new Error(`raw.githubusercontent.com: HTTP ${res.status}`);
+  return res.text();
+}

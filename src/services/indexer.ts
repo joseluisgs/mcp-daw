@@ -1,0 +1,175 @@
+// IndexerService: orquesta el reindexado incremental (capa 3).
+// Reglas de diseño:
+//  - UN repo por invocación: el plan gratuito limita las subpeticiones por
+//    petición; así cada pasada es barata y nunca se queda a medias sin avisar.
+//  - Presupuesto de ficheros por pasada: si quedan pendientes, el cursor NO
+//    avanza (se termina el repo) salvo que no haya progreso (para no atascarse
+//    con un fichero imposible).
+//  - La caché (KV) no se toca aquí: el contenido viejo se auto-invalida por
+//    SHA; solo se tiran las claves de README/árbol cuando procede (paso 6).
+import { SOURCES, type Source } from "../sources";
+import { d1, type DocInput, type TreeEntry } from "../infra/d1";
+import {
+  fetchRawFile,
+  fetchRepoMeta,
+  fetchTreeBlobs,
+} from "../infra/github";
+import { toScanEntries } from "../indexer/scanner";
+import { extractMarkdown } from "../indexer/extract/markdown";
+import { extractSlidev } from "../indexer/extract/slidev";
+import { extractCode } from "../indexer/extract/code";
+
+/** Ficheros con descarga por pasada (el límite real está en subpeticiones). */
+export const FILES_PER_RUN = 20;
+
+const META_CURSOR = "reindex:cursor";
+const META_ULTIMO = "reindex:ultimo";
+
+export interface ReindexResult {
+  repo: string;
+  procesados: number;
+  pendientes: number;
+  borrados: number;
+}
+
+/** Reindexa UN repo (el que toque según el cursor rotatorio) y devuelve el resultado. */
+export async function reindexOne(): Promise<ReindexResult | null> {
+  const cursor = Number((await d1.getMeta(META_CURSOR)) ?? "0");
+  const source = SOURCES[cursor % SOURCES.length];
+
+  let resultado: ReindexResult;
+  try {
+    resultado = await reindexRepo(source);
+  } catch (error) {
+    // Un repo que falla (rate limit, borrado, privado) no debe tumbar el
+    // resto del ciclo: se avanza y se probará en la siguiente pasada.
+    resultado = {
+      repo: source.repo,
+      procesados: 0,
+      pendientes: 0,
+      borrados: 0,
+    };
+    console.error(`reindex fallido en ${source.repo}:`, String(error));
+  }
+
+  // Si quedaron ficheros pendientes y hubo progreso, se repite con el mismo
+  // repo en la siguiente pasada; si no hubo progreso, para no atascarse.
+  const repetir = resultado.pendientes > 0 && resultado.procesados > 0;
+  if (!repetir) {
+    await d1.setMeta(META_CURSOR, String((cursor + 1) % SOURCES.length));
+  }
+  await d1.setMeta(META_ULTIMO, new Date().toISOString());
+  return resultado;
+}
+
+export async function reindexRepo(source: Source): Promise<ReindexResult> {
+  const meta = await fetchRepoMeta(source.repo);
+  const { blobs } = await fetchTreeBlobs(source.repo, meta.defaultBranch);
+  const entradas = toScanEntries(source.repo, blobs);
+  const previas = await d1.listTrees(source.repo);
+
+  const previoPorPath = new Map(previas.map((e) => [e.path, e]));
+  const nuevoPorPath = new Map(entradas.map((e) => [e.path, e]));
+
+  // 1) Borrados: estaban y ya no → purga total de su contenido.
+  let borrados = 0;
+  for (const previa of previas) {
+    if (!nuevoPorPath.has(previa.path)) {
+      await d1.deleteDocsFile(source.repo, previa.path);
+      await d1.deleteTreeEntry(source.repo, previa.path);
+      await d1.recordUpdate(source.repo, previa.path, "deleted");
+      borrados++;
+    }
+  }
+
+  // 2) Nuevos o cambiados (SHA distinto): lo único que se descarga.
+  const cambiados = entradas.filter((e) => {
+    const previa = previoPorPath.get(e.path);
+    return !previa || previa.sha !== e.sha;
+  });
+
+  let procesados = 0;
+  let pendientes = 0;
+
+  for (const entrada of cambiados) {
+    const esNuevo = !previoPorPath.has(entrada.path);
+
+    // Los binarios solo se registran: ni se descargan ni se indexan.
+    if (entrada.kind === "binary") {
+      await d1.upsertTree(source.repo, entrada);
+      await d1.recordUpdate(
+        source.repo,
+        entrada.path,
+        esNuevo ? "added" : "modified",
+      );
+      continue;
+    }
+
+    if (procesados >= FILES_PER_RUN) {
+      pendientes++;
+      continue;
+    }
+
+    const contenido = await fetchRawFile(
+      source.repo,
+      meta.defaultBranch,
+      entrada.path,
+    );
+    if (contenido === null) {
+      // Borrado entre medias: lo deja para la próxima pasada.
+      pendientes++;
+      continue;
+    }
+
+    const trozos = extraer(source, entrada.path, entrada.kind, contenido);
+    await d1.replaceDocs(source.repo, entrada.path, trozos);
+    await d1.upsertTree(source.repo, entrada);
+    await d1.recordUpdate(
+      source.repo,
+      entrada.path,
+      esNuevo ? "added" : "modified",
+    );
+    procesados++;
+  }
+
+  return { repo: source.repo, procesados, pendientes, borrados };
+}
+
+/** Segrega el contenido en trozos de D1 según el tipo de fichero. */
+function extraer(
+  source: Source,
+  path: string,
+  kind: string,
+  contenido: string,
+): DocInput[] {
+  const tipo = source.kind;
+
+  const base =
+    kind === "slides"
+      ? extractSlidev(contenido)
+      : kind === "code"
+        ? { titulo: null, trozos: extractCode(contenido, path) }
+        : extractMarkdown(contenido);
+
+  return base.trozos
+    .filter((t) => t.texto.trim())
+    .map((t, i) => ({
+      // Un proyecto puede servir a varias unidades: se guarda la lista
+      // separada por comas y `search` la filtra como elemento exacto.
+      unidad: unidadDe(source, path),
+      tipo,
+      titulo: t.titulo ?? base.titulo,
+      seq: i,
+      texto: t.texto,
+    }));
+}
+
+function unidadDe(source: Source, path: string): string | null {
+  // En el repo de presentaciones el nombre del fichero lleva la unidad
+  // (UD01-1.md, UD03.md…); en el resto manda la unidad de la fuente.
+  if (source.kind === "slides") {
+    const coincidencia = path.match(/UD\d{2}/i);
+    return coincidencia ? coincidencia[0].toUpperCase() : null;
+  }
+  return source.units?.join(",") ?? null;
+}

@@ -70,11 +70,11 @@ Material del **Técnico Superior en Desarrollo de Aplicaciones Web (DAW)**, curs
 | Herramienta | Estado | Para qué sirve |
 | ----------- | ------ | -------------- |
 | `list_sources` | ✅ disponible | Lista el material disponible: guía, unidades, presentaciones y proyectos |
-| `get_unit` | 🚧 en camino | Resumen de una unidad: contenidos, vídeos y proyectos recomendados |
-| `list_documents` | 🚧 en camino | Muestra los ficheros de una fuente (apuntes, soluciones, prácticas) |
-| `search` | 🚧 en camino | Busca dentro de los apuntes y presentaciones de una unidad |
-| `read` | 🚧 en camino | Trae el contenido completo de un apunte o de una transparencia |
-| `list_updates` | 🚧 en camino | Qué se ha publicado nuevo desde la última clase |
+| `get_unit` | ✅ disponible | Resumen de una unidad desde el README del profesor: contenidos, proyectos recomendados, vídeos y **resultados de aprendizaje con sus criterios** |
+| `list_documents` | ✅ disponible | Muestra los ficheros reales de una fuente (apuntes, soluciones, prácticas) sin inventarse rutas |
+| `search` | ✅ disponible | Busca dentro de los apuntes, presentaciones y código de una unidad |
+| `read` | ✅ disponible | Trae el contenido literal de un apunte, transparencia o código, con su URL para citarlo |
+| `list_updates` | ✅ disponible | Qué se ha publicado nuevo desde la última clase |
 
 ## 🚀 Cómo se usa
 

@@ -14,6 +14,10 @@ export const cacheKeys = {
    */
   raw: (repo: string, path: string, sha: string): string =>
     `raw:${repo}#${path}#${sha}`,
+  /** Árbol listo de una fuente para list_documents (TTL corto). */
+  tree: (sourceId: string): string => `tree:${sourceId}`,
+  /** README de una unidad ya parseado para get_unit (TTL corto). */
+  unit: (unidad: string): string => `unit:${unidad}`,
 };
 
 // TTL en segundos (mínimo que admite KV: 60).
