@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mcp-daw",
+  "main": "src/index.ts",
+  // Fecha con la que congelamos la API de Workers; se actualiza a mano para
+  // evitar que un cambio de plataforma rompa el Worker sin que lo sepamos.
+  "compatibility_date": "2026-12-27",
+  "workers_dev": true
+  // El binding de KV se añade en el paso 4, cuando exista el namespace real:
+  // "kv_namespaces": [{ "binding": "CORPUS", "id": "<id-del-namespace>" }]
+}
