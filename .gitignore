@@ -1,0 +1,17 @@
+# Dependencias
+node_modules/
+
+# Wrangler / Cloudflare Workers
+.wrangler/
+.dev.vars
+
+# Build
+dist/
+
+# Entorno y registros
+.env
+*.log
+
+# Editores
+.vscode/
+.idea/
