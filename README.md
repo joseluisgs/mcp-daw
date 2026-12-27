@@ -3,9 +3,9 @@
 [![MCP](https://img.shields.io/badge/MCP-2026--07--28-8A2BE2)](https://modelcontextprotocol.io/)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020)](https://workers.cloudflare.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6)](https://www.typescriptlang.org/)
-[![Ciclo DAW](https://img.shields.io/badge/ciclo-DAW-00758F)](https://github.com/joseluisgs)
+[![FP · DAW](https://img.shields.io/badge/FP-T%C3%A9cnico%20Superior%20DAW-00758F)](https://github.com/joseluisgs)
 
-**Servidor MCP con todo el material del ciclo de Desarrollo de Aplicaciones Web (DAW) para que la IA consulte mis apuntes, mis transparencias y mis proyectos antes de proponerte código.**
+**Servidor MCP con todo el material del Técnico Superior en Desarrollo de Aplicaciones Web para que la IA consulte los apuntes, presentaciones y proyectos de referencia usados en clase antes de proponerte código.**
 
 ## 📑 Tabla de Contenidos
 
@@ -49,16 +49,16 @@ La IA solo puede mirar por esas ventanillas, y dentro solo hay material publicad
 
 ## 📂 Qué hay dentro
 
-Material del ciclo de **Desarrollo de Aplicaciones Web (DAW)**, curso 2026-2027. De momento están publicadas las unidades de **Desarrollo Web en Entornos Servidor**; a medida que vayan saliendo las de 1º y las demás módulos, se van añadiendo solas a la herramienta:
+Material del **Técnico Superior en Desarrollo de Aplicaciones Web (DAW)**, curso 2026-2027. De momento están publicadas las unidades de **Desarrollo Web en Entornos Servidor**; a medida que salgan las de 1º y las de los demás módulos, se van añadiendo solas a la herramienta:
 
 | Fuente | Qué contiene |
 | ------ | ------------ |
 | 📖 **Guía DWES** | Índice de unidades, resultados de aprendizaje, vídeos y evaluación |
-| 📝 **UD01** · Introducción al desarrollo de software en servidor | 28 apuntes + soluciones + prácticas |
-| 📝 **UD02** · Desarrollo de servicios web en .NET | 33 apuntes + soluciones + prácticas |
-| 📝 **UD03** · Desarrollo de páginas web dinámicas en .NET | 28 apuntes + soluciones + prácticas |
-| 📝 **UD04** · Aplicaciones web híbridas y componentes de servidor | 21 apuntes + soluciones + prácticas |
-| 📝 **UD05** · Desarrollo de servicios web en JVM | 36 apuntes + soluciones + prácticas |
+| 📝 **UD01** · Introducción al desarrollo de software en servidor | Apuntes + soluciones + prácticas |
+| 📝 **UD02** · Desarrollo de servicios web en .NET | Apuntes + soluciones + prácticas |
+| 📝 **UD03** · Desarrollo de páginas web dinámicas en .NET | Apuntes + soluciones + prácticas |
+| 📝 **UD04** · Aplicaciones web híbridas y componentes de servidor | Apuntes + soluciones + prácticas |
+| 📝 **UD05** · Desarrollo de servicios web en JVM | Apuntes + soluciones + prácticas |
 | 🎬 **Presentaciones DWES** | Las transparencias de clase, también buscables |
 | 🛒 **Proyectos de la tienda** | TiendaDawApi (.NET), su versión CQRS, la de microservicios, TiendaDawWeb y TiendaDawApi (Spring Boot) |
 | 💬 **AulaChatNet** | El chat de aula con Blazor de la UD04 |
