@@ -1,0 +1,65 @@
+// Adaptador de la caché (nivel 2). La caché nunca es fuente de verdad: si algo
+// falla aquí, el servicio baja a GitHub y sigue funcionando.
+import { env } from "cloudflare:workers";
+
+// Claves acotadas al corpus — regla de oro: en KV solo se cachea lo que está
+// acotado, nunca consultas (eso nos comería la cuota de escrituras).
+export const cacheKeys = {
+  /** Metadatos del fichero (sha, url): TTL corto para coger cambios pronto. */
+  fileInfo: (repo: string, path: string): string => `info:${repo}#${path}`,
+  /**
+   * Contenido con la huella SHA dentro de la clave: auto-invalidación.
+   * Si el fichero cambia, cambia la clave y la vieja caduca sola — no hay
+   * código que se olvide de tirar nada.
+   */
+  raw: (repo: string, path: string, sha: string): string =>
+    `raw:${repo}#${path}#${sha}`,
+};
+
+// TTL en segundos (mínimo que admite KV: 60).
+export const ttls = {
+  fileInfo: 600,
+  raw: 60 * 60 * 24 * 30,
+};
+
+/** Lectura de caché tolerante a fallos: si KV falla, se va a la verdad. */
+export async function cacheGetText(key: string): Promise<string | null> {
+  try {
+    return await env.CACHE.get(key);
+  } catch {
+    return null;
+  }
+}
+
+export async function cacheGetJson<T>(key: string): Promise<T | null> {
+  try {
+    return await env.CACHE.get<T>(key, "json");
+  } catch {
+    return null;
+  }
+}
+
+/** Escritura de caché tolerante a fallos: si falla, no pasa nada (es caché). */
+export async function cachePutText(
+  key: string,
+  value: string,
+  ttl: number,
+): Promise<void> {
+  try {
+    await env.CACHE.put(key, value, { expirationTtl: ttl });
+  } catch {
+    // La caché es prescindible; el contenido ya está servido.
+  }
+}
+
+export async function cachePutJson(
+  key: string,
+  value: unknown,
+  ttl: number,
+): Promise<void> {
+  try {
+    await env.CACHE.put(key, JSON.stringify(value), { expirationTtl: ttl });
+  } catch {
+    // Idem.
+  }
+}

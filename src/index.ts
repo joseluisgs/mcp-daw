@@ -21,7 +21,7 @@ export default {
         name: "mcp-daw",
         status: "ok",
         endpoint: "/mcp",
-        tools: ["list_sources"],
+        tools: ["list_sources", "read"],
       });
     }
 
