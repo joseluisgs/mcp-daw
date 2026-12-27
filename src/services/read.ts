@@ -10,19 +10,12 @@ import {
   ttls,
 } from "../infra/cache";
 import { fetchRaw, getFileInfo, type FileInfo } from "../infra/github";
+import { BINARY_EXTENSIONS } from "../domain/extensions";
 
 // Límites por seguridad: el Worker tiene CPU acotado y el agente no necesita
-// un transparencia entera de golpe — que pida el siguiente trozo con offset.
+// una transparencia entera de golpe — que pida el siguiente trozo con offset.
 export const READ_MAX_LIMIT = 2000;
 export const READ_DEFAULT_LIMIT = 400;
-
-// Extensiones binarias: se rechazan antes de tocar la red. El PDF de
-// presentaciones tiene su gemelo en Slidev, que sí es texto y sí se indexa.
-const BINARY_EXTENSIONS = [
-  ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico",
-  ".zip", ".rar", ".7z", ".gz", ".exe", ".dll", ".jar", ".class",
-  ".mp3", ".mp4", ".avi", ".woff", ".woff2", ".ttf", ".eot",
-];
 
 export interface ReadParams {
   sourceId: string;

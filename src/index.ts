@@ -1,5 +1,6 @@
 import { createMcpHandler } from "agents/mcp/server";
 import { createServer } from "./server";
+import { reindexOne } from "./services/indexer";
 
 // createMcpHandler construye un servidor nuevo por petición (estado cero), así
 // que no hacen falta Durable Objects ni sesiones: todo lo persistente irá a KV.
@@ -21,10 +22,23 @@ export default {
         name: "mcp-daw",
         status: "ok",
         endpoint: "/mcp",
-        tools: ["list_sources", "read"],
+        tools: [
+          "list_sources",
+          "get_unit",
+          "list_documents",
+          "search",
+          "read",
+          "list_updates",
+        ],
       });
     }
 
     return new Response("Not found", { status: 404 });
+  },
+
+  // Reindexado automático: un repo por disparo (rotando cursor), como manda
+  // el diseño — el plan gratuito limita las subpeticiones por petición.
+  async scheduled(_event, _env, ctx) {
+    ctx.waitUntil(reindexOne());
   },
 } satisfies ExportedHandler;

@@ -9,5 +9,18 @@
   // Caché de lectura (nivel 2 del diseño, cache-aside). El id real se sustituye
   // en el paso 5 con `wrangler kv namespace create`; en local, Miniflare
   // simula el namespace sin necesidad de cuenta de Cloudflare.
-  "kv_namespaces": [{ "binding": "CACHE", "id": "00000000000000000000000000000000" }]
+  "kv_namespaces": [{ "binding": "CACHE", "id": "00000000000000000000000000000000" }],
+  // La verdad (nivel 1 del diseño): índice de búsqueda en SQLite con FTS5.
+  // El database_id real se sustituye en el paso 5 con `wrangler d1 create`.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mcp-daw-index",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Reindexado automático: un repo por disparo, rotando. El ritmo se puede
+  // ajustar aquí; GitHub Actions queda como refuerzo (push + manual).
+  "triggers": { "crons": ["20 * * * *"] }
 }
