@@ -5,7 +5,9 @@
   // Fecha con la que congelamos la API de Workers; se actualiza a mano para
   // evitar que un cambio de plataforma rompa el Worker sin que lo sepamos.
   "compatibility_date": "2026-12-27",
-  "workers_dev": true
-  // El binding de KV se añade en el paso 4, cuando exista el namespace real:
-  // "kv_namespaces": [{ "binding": "CORPUS", "id": "<id-del-namespace>" }]
+  "workers_dev": true,
+  // Caché de lectura (nivel 2 del diseño, cache-aside). El id real se sustituye
+  // en el paso 5 con `wrangler kv namespace create`; en local, Miniflare
+  // simula el namespace sin necesidad de cuenta de Cloudflare.
+  "kv_namespaces": [{ "binding": "CACHE", "id": "00000000000000000000000000000000" }]
 }
