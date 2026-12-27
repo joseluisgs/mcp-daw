@@ -1,13 +1,30 @@
-// Esqueleto mínimo del paso 1: aún no hay MCP, solo comprobamos que el Worker
-// arranca y responde en /mcp. Las herramientas llegan en los pasos 2-4.
+import { createMcpHandler } from "agents/mcp/server";
+import { createServer } from "./server";
+
+// createMcpHandler construye un servidor nuevo por petición (estado cero), así
+// que no hacen falta Durable Objects ni sesiones: todo lo persistente irá a KV.
+const handler = createMcpHandler(createServer);
+
 export default {
-  async fetch(request: Request): Promise<Response> {
-    const url = new URL(request.url);
-    if (url.pathname === "/mcp") {
-      return new Response("mcp-daw: OK (esqueleto sin MCP todavía)", {
-        headers: { "content-type": "text/plain; charset=utf-8" },
+  async fetch(request, _env, ctx) {
+    const { pathname } = new URL(request.url);
+
+    // El MCP vive en /mcp (la URL que se da a los alumnos y a los agentes).
+    if (pathname === "/mcp") {
+      return handler(request, _env, ctx);
+    }
+
+    // Raíz: comprobación de vida y mapa del endpoint. Útil para saber que el
+    // Worker está desplegado sin tener que hacer una llamada MCP.
+    if (pathname === "/") {
+      return Response.json({
+        name: "mcp-daw",
+        status: "ok",
+        endpoint: "/mcp",
+        tools: ["list_sources"],
       });
     }
+
     return new Response("Not found", { status: 404 });
   },
-};
+} satisfies ExportedHandler;
