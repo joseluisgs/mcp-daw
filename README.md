@@ -3,9 +3,9 @@
 [![MCP](https://img.shields.io/badge/MCP-2026--07--28-8A2BE2)](https://modelcontextprotocol.io/)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020)](https://workers.cloudflare.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6)](https://www.typescriptlang.org/)
-[![2º DAW](https://img.shields.io/badge/curso-2DAW-00758F)](https://github.com/joseluisgs)
+[![Ciclo DAW](https://img.shields.io/badge/ciclo-DAW-00758F)](https://github.com/joseluisgs)
 
-**Servidor MCP con todo el material de 2º DAW para que la IA consulte mis apuntes, mis transparencias y mis proyectos antes de proponerte código.**
+**Servidor MCP con todo el material del ciclo de Desarrollo de Aplicaciones Web (DAW) para que la IA consulte mis apuntes, mis transparencias y mis proyectos antes de proponerte código.**
 
 ## 📑 Tabla de Contenidos
 
@@ -49,7 +49,7 @@ La IA solo puede mirar por esas ventanillas, y dentro solo hay material publicad
 
 ## 📂 Qué hay dentro
 
-Material de **Desarrollo Web en Entornos Servidor (2º DAW)**, curso 2026-2027:
+Material del ciclo de **Desarrollo de Aplicaciones Web (DAW)**, curso 2026-2027. De momento están publicadas las unidades de **Desarrollo Web en Entornos Servidor**; a medida que vayan saliendo las de 1º y las demás módulos, se van añadiendo solas a la herramienta:
 
 | Fuente | Qué contiene |
 | ------ | ------------ |
