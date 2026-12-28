@@ -23,6 +23,11 @@ export const cacheKeys = {
    * red del listado: se cachea para no repetir llamadas a la API de GitHub.
    */
   sources: "sources:all",
+  /**
+   * Freno del auto-reindexado: su presencia significa "ya se lanzó una pasada
+   * automática hace poco" (ver services/indexer, autoReindexSiCaducado).
+   */
+  autoReindex: "reindex:auto",
 };
 
 // TTL en segundos (mínimo que admite KV: 60).
@@ -35,6 +40,11 @@ export const ttls = {
    * la API de GitHub (cuota anónima limitada) siga siendo bajísimo.
    */
   sources: 600,
+  /**
+   * Freno del auto-reindexado (Y = 5 min): dentro de esta ventana no se lanza
+   * otra pasada automática aunque lleguen peticiones nuevas.
+   */
+  autoReindex: 300,
 };
 
 /** Lectura de caché tolerante a fallos: si KV falla, se va a la verdad. */

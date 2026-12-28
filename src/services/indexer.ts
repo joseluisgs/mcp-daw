@@ -10,6 +10,7 @@
 import { listSources } from "./discovery";
 import type { Source } from "../sources";
 import { d1, type DocInput, type TreeEntry } from "../infra/d1";
+import { cacheGetText, cachePutText, cacheKeys, ttls } from "../infra/cache";
 import {
   fetchRawFile,
   fetchRepoMeta,
@@ -224,4 +225,89 @@ function unidadDe(source: Source, path: string): string | null {
     return `${modulo}-${coincidencia[0].toUpperCase()}`;
   }
   return source.units?.join(",") ?? null;
+}
+
+// --- auto-reindexado bajo demanda (arquitectura §7.1) ----------------------
+
+/**
+ * Caducidad del índice (X = 24 h). En condiciones normales el cron horario
+ * mantiene `reindex:ultimo` fresca y esto jamás se activa: es la red de
+ * seguridad por si el cron se para, no el motor del reindexado.
+ */
+export const REINDEX_CADUCIDAD_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Si el índice está caducado cuando llega una petición, lanza UNA pasada en
+ * segundo plano (el llamante la encola con `waitUntil`: la respuesta del
+ * usuario no espera).
+ *
+ * Freno Y (5 min): solo se comprueba la marca cuando la ventana está libre;
+ * una ráfaga de peticiones dispara como mucho una pasada. Si KV falla se
+ * falla abierto (se sigue comprobando la marca): la caché nunca puede
+ * impedir que el índice se repare.
+ *
+ * @returns qué decidió — para tests y diagnóstico
+ */
+export async function autoReindexSiCaducado(): Promise<
+  "throttled" | "fresco" | "reindexado" | "error"
+> {
+  try {
+    if (await cacheGetText(cacheKeys.autoReindex)) return "throttled";
+
+    const marca = await d1.getMeta(META_ULTIMO);
+    const edad = Date.parse(marca ?? "");
+    const caducado =
+      !marca || Number.isNaN(edad) || Date.now() - edad > REINDEX_CADUCIDAD_MS;
+    if (!caducado) return "fresco";
+
+    // El freno se pone ANTES de lanzar: dos peticiones concurrentes podrían
+    // cruzar el check a la vez (dos pasadas, inofensivo), pero ninguna más
+    // dentro de la ventana.
+    await cachePutText(cacheKeys.autoReindex, "1", ttls.autoReindex);
+    await reindexOne();
+    return "reindexado";
+  } catch (error) {
+    // Nunca debe tumbar la petición que disparó la comprobación.
+    console.error("auto-reindexado fallido:", String(error));
+    return "error";
+  }
+}
+
+/**
+ * POST /reindex: una pasada de reindexado a demanda. Lo usa GitHub Actions
+ * (bucle hasta ronda limpia) y sirve también para un `curl` manual.
+ *
+ * Devuelve lo mismo que el log `[reindex]` más `fuentes`, que es lo que el
+ * bucle de CI necesita para saber cuándo ha terminado: `pendientes === 0`
+ * durante `fuentes` pasadas seguidas = índice al día.
+ *
+ * @param token Secreto del Worker; undefined = no configurado (503)
+ */
+export async function atenderPeticionReindex(
+  request: Request,
+  token: string | undefined,
+): Promise<Response> {
+  const json = (cuerpo: unknown, status: number): Response =>
+    new Response(JSON.stringify(cuerpo), {
+      status,
+      headers: { "content-type": "application/json" },
+    });
+
+  if (!token) {
+    // Estado previo al paso 5 (secret sin configurar): ni se intenta.
+    return json({ ok: false, error: "REINDEX_TOKEN no está configurado." }, 503);
+  }
+  // Comparación simple a propósito: el endpoint solo dispara un reindexado
+  // (no expone material ni admite parámetros) y el token se genera para
+  // esto; no justifica complejidad criptográfica aquí.
+  if (request.headers.get("authorization") !== `Bearer ${token}`) {
+    return json({ ok: false, error: "No autorizado." }, 401);
+  }
+
+  const { sources } = await listSources();
+  const resultado = await reindexOne();
+  if (!resultado) {
+    return json({ ok: false, error: "No hay fuentes que reindexar." }, 500);
+  }
+  return json({ ok: true, ...resultado, fuentes: sources.length }, 200);
 }

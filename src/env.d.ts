@@ -13,6 +13,11 @@ declare namespace Cloudflare {
      * producción, en un secret de Cloudflare.
      */
     GITHUB_TOKEN?: string;
+    /**
+     * Secreto del endpoint POST /reindex (GitHub Actions y disparo manual).
+     * Opcional: sin él el endpoint devuelve 503 y no se expone nada.
+     */
+    REINDEX_TOKEN?: string;
   }
 }
 
