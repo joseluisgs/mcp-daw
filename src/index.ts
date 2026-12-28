@@ -25,6 +25,8 @@ export default {
         tools: [
           "list_sources",
           "get_unit",
+          "get_module",
+          "list_outcomes",
           "list_documents",
           "search",
           "read",

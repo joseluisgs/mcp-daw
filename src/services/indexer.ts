@@ -97,6 +97,15 @@ export async function reindexOne(): Promise<ReindexResult | null> {
     await d1.setMeta(META_CURSOR, String((cursor + 1) % sources.length));
   }
   await d1.setMeta(META_ULTIMO, new Date().toISOString());
+
+  // Una línea por pasada: en los logs de Cloudflare es la única forma de
+  // saber qué está haciendo el cron (y aquí, de saber cuándo termina un
+  // reindexado completo). El "fuente i/N" da el punto de la ronda.
+  console.log(
+    `[reindex] ${resultado.repo}: ${resultado.procesados} procesados, ` +
+      `${resultado.pendientes} pendientes, ${resultado.borrados} borrados ` +
+      `(fuente ${cursor % sources.length + 1}/${sources.length})`,
+  );
   return resultado;
 }
 
