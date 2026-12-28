@@ -16,8 +16,7 @@ dist/
 .vscode/
 .idea/
 
-# Documentos internos del profesor: se quedan en local y NO se suben a GitHub
-# (decisión del profesor, opción A del 2026-12-27: fuera del historial también)
+# Documentos internos: se quedan en local y NO se suben a GitHub
 AGENTS.md
 docs/memoria.md
 docs/skills.md
