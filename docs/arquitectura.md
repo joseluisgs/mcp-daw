@@ -1,4 +1,4 @@
-# Arquitectura del servidor MCP docente
+# Arquitectura del servidor MCP-DAW
 
 > Apuntes técnicos del proyecto `mcp-daw`: qué hay dentro, cómo funciona cada
 > herramienta, cómo se indexa el material y **cuándo y cómo se actualiza** lo que
