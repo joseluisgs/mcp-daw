@@ -2,10 +2,10 @@
 
 [![MCP](https://img.shields.io/badge/MCP-2026--07--28-8A2BE2)](https://modelcontextprotocol.io/)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020)](https://workers.cloudflare.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6)](https://www.typescriptlang.org/)
 [![FP · DAW](https://img.shields.io/badge/FP-T%C3%A9cnico%20Superior%20DAW-00758F)](https://github.com/joseluisgs)
 
-**Servidor MCP con todo el material del Técnico Superior en Desarrollo de Aplicaciones Web para que la IA consulte los apuntes, presentaciones y proyectos de referencia usados en clase antes de proponerte código.**
+**Servidor MCP con todo el material del Técnico Superior en Desarrollo de Aplicaciones Web para que la IA consulte los apuntes, presentaciones y proyectos de referencia usados en clase de [joseluisgs.dev](https://joseluisgs.dev) antes de proponerte código o cualquier tipo de solución para que esta sea más fiel a lo que se enseña en el aula.**
 
 ## 📑 Tabla de Contenidos
 
@@ -16,6 +16,7 @@
   - [📂 Qué hay dentro](#-qué-hay-dentro)
   - [🛠️ Herramientas](#️-herramientas)
   - [🚀 Cómo se usa](#-cómo-se-usa)
+  - [📖 Documentación técnica](#-documentación-técnica)
   - [⛔ Lo que esta herramienta no hace](#-lo-que-esta-herramienta-no-hace)
   - [👨‍💻 Autor](#-autor)
     - [Contacto](#contacto)
@@ -30,8 +31,8 @@ Esta herramienta arregla eso poniendo a la IA delante de **nuestro material** y 
 - 📚 **Todo el material del curso en un solo sitio**: la guía, los apuntes de cada unidad, las presentaciones, las prácticas, las soluciones y los proyectos de referencia.
 - 🔍 **Busca dentro de lo nuestro**: en vez de responder de memoria, rastrea apuntes y transparencias y te enseña dónde está escrito.
 - 🚧 **No se salta temas**: solo ve material de la unidad que estáis dando. No te va a proponer código de algo que aún no se ha dado.
-- 🤖 **Funciona con cualquier asistente** que entienda el protocolo MCP: Claude, ChatGPT, Copilot, Cursor…
-- 🧠 **Hay una skill por unidad**: un fichero de instrucciones que le marca el orden a seguir antes de proponerte nada.
+- 🤖 **Funciona con cualquier asistente** que entienda el protocolo MCP: Claude, ChatGPT, OpenCode, Copilot, Antigravity, Cursor…
+- 🧩 **Skill por unidad**: un fichero de instrucciones que le marca el orden a seguir antes de proponerte nada (el profesor publicará cada una con su unidad).
 
 ## 🧠 ¿Qué es MCP?
 
@@ -76,17 +77,44 @@ De cada módulo se expone **todo lo que haya publicado**: la guía (índice, res
 
 **Paso 1 · Añade el servidor a tu asistente**
 
-En Claude, ChatGPT o el asistente que uses, añade un servidor MCP con esta dirección:
+En Claude, ChatGPT, OpenCode, Copilot, Antigravity o el asistente que uses, añade un servidor MCP con esta dirección:
 
 ```
-https://<tu-worker>.<cuenta>.workers.dev/mcp
+https://mcp-daw.joseluisgs.workers.dev/mcp
 ```
 
-> 🚧 *Dirección pendiente: se completará cuando el profesor publique la herramienta.*
+Es la misma dirección para todos: si tu asistente pide una URL, pega esa; si pide un fichero de configuración, muchos aceptan algo así (el formato exacto varía según el asistente):
+
+```json
+{
+  "mcpServers": {
+    "mcp-daw": {
+      "url": "https://mcp-daw.joseluisgs.workers.dev/mcp"
+    }
+  }
+}
+```
+
+No pide usuario ni contraseña: solo expone material público del profesor.
 
 **Paso 2 · Carga la skill de tu unidad**
 
-La skill es el fichero de instrucciones que obliga a la IA a consultar el material antes de proponerte nada. El profesor te indicará cómo cargarla.
+La skill es el fichero de instrucciones que obliga a la IA a consultar el material antes de proponerte nada. Están en este repositorio, dentro de `skills/<módulo>/<unidad>/SKILL.md` (por ejemplo `skills/DWES/UD03/SKILL.md`): descarga la carpeta de tu unidad, dale el prefijo del módulo (`dwes-UD03`) para que no choque con la de otro módulo, y cárgala según tu asistente.
+
+**Claude** (claude.ai, app de escritorio o Claude Code)
+
+- *claude.ai / escritorio*: ve a **Customize → Skills** (también aparece como **Ajustes → Capacidades → Skills**) → **+ Create skill** → **Upload a skill** y sube la carpeta de tu unidad en ZIP. Actívala con el interruptor que aparece al lado.
+- *Claude Code*: copia la carpeta dentro de `.claude/skills/` de tu proyecto (o en `~/.claude/skills/` si quieres usarla en todos) y vuelve a abrir Claude Code. La usará sola cuando le pidas algo que encaje con lo que describe.
+
+**OpenCode**
+
+- Copia la carpeta dentro de `.opencode/skills/` de tu proyecto (o en `~/.config/opencode/skills/` para todos tus proyectos). OpenCode la detecta sola; si quieres cargarla a mano, escribe en tu mensaje `@` seguido del nombre de la carpeta (por ejemplo `@dwes-UD03`).
+
+**ChatGPT, Copilot, Antigravity y los demás**
+
+- Si tu asistente no tiene skills, abre el `SKILL.md` de tu unidad, copia su contenido y pégalo como instrucciones personalizadas del chat o del proyecto. Hace exactamente lo mismo.
+
+> 💡 El nombre de la carpeta es el identificador de la skill: si lo cambias, cambia también la forma de invocarla.
 
 **Paso 3 · Pregunta con normalidad**
 
@@ -103,6 +131,10 @@ La IA, siguiendo la skill, hará esto:
 ```
 
 Ese orden no es opcional: hasta que no recorra los pasos, la skill no le deja proponer código.
+
+## 📖 Documentación técnica
+
+Los apuntes de arquitectura del proyecto —qué hay dentro, cómo funciona cada herramienta, cómo se indexa el material y cuándo se actualiza lo que ve el agente— están en [docs/arquitectura.md](docs/arquitectura.md).
 
 ## ⛔ Lo que esta herramienta no hace
 

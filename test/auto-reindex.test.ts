@@ -143,4 +143,52 @@ describe("POST /reindex", () => {
     // (pendientes === 0 durante "fuentes" pasadas = índice al día).
     expect(cuerpo.fuentes).toBeGreaterThan(0);
   });
+
+  test("un fallo interno vuelve como JSON de error, nunca como página HTML", async () => {
+    // Regresión del incidente real: una excepción sin capturar se convertía
+    // en la página HTML de Cloudflare y el bucle de CI no podía leerla.
+    // Se reproduce vaciando la caché de fuentes y cayendo la red: listSources
+    // revienta y el endpoint DEBE responder JSON con ok: false.
+    const lista = await env.CACHE.list();
+    await Promise.all(lista.keys.map((k) => env.CACHE.delete(k.name)));
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => {
+      throw new Error("GitHub caído");
+    });
+
+    const res = await atenderPeticionReindex(
+      new Request("https://example/reindex", {
+        method: "POST",
+        headers: { authorization: "Bearer secreto" },
+      }),
+      "secreto",
+    );
+
+    expect(res.status).toBe(500);
+    expect(res.headers.get("content-type")).toContain("json");
+    const cuerpo = (await res.json()) as { ok: boolean; error: string };
+    expect(cuerpo.ok).toBe(false);
+    expect(cuerpo.error).toContain("GitHub caído");
+  });
+
+  test("un repo que falla se devuelve como error, no como pasada limpia", async () => {
+    // Regresión: el fallo de un repo (p. ej. límite diario de D1) devolvía
+    // ceros, y el bucle contaba esa pasada como «sin pendientes» — un fallo
+    // disfrazado de éxito.
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () => new Response("boom", { status: 500 }),
+    );
+
+    const res = await atenderPeticionReindex(
+      new Request("https://example/reindex", {
+        method: "POST",
+        headers: { authorization: "Bearer secreto" },
+      }),
+      "secreto",
+    );
+
+    expect(res.status).toBe(500);
+    const cuerpo = (await res.json()) as { ok: boolean; error: string };
+    expect(cuerpo.ok).toBe(false);
+    expect(cuerpo.error).toContain("fallido");
+  });
 });
