@@ -5,7 +5,22 @@
   // Fecha con la que congelamos la API de Workers; se actualiza a mano para
   // evitar que un cambio de plataforma rompa el Worker sin que lo sepamos.
   "compatibility_date": "2026-12-27",
-  "workers_dev": true
-  // El binding de KV se añade en el paso 4, cuando exista el namespace real:
-  // "kv_namespaces": [{ "binding": "CORPUS", "id": "<id-del-namespace>" }]
+  "workers_dev": true,
+  // Caché de lectura (nivel 2 del diseño, cache-aside). Namespace real
+  // creado en el paso 5 con `wrangler kv namespace create CACHE`.
+  "kv_namespaces": [{ "binding": "CACHE", "id": "513de8dc83564379935790d6a8581f32" }],
+  // La verdad (nivel 1 del diseño): índice de búsqueda en SQLite con FTS5.
+  // Base real creada en el paso 5 con `wrangler d1 create mcp-daw-index`
+  // (región WEUR: Europa occidental, junto a tus alumnos).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mcp-daw-index",
+      "database_id": "6bde9bb2-0606-4a86-896a-bab619edda5c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Reindexado automático: un repo por disparo, rotando. El ritmo se puede
+  // ajustar aquí; GitHub Actions queda como refuerzo (push + manual).
+  "triggers": { "crons": ["20 * * * *"] }
 }

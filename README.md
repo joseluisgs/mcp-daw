@@ -10,6 +10,7 @@
 ## 📑 Tabla de Contenidos
 
 - [mcp-daw 🎓](#mcp-daw-)
+  - [📑 Tabla de Contenidos](#-tabla-de-contenidos)
   - [🎯 Descripción](#-descripción)
   - [🧠 ¿Qué es MCP?](#-qué-es-mcp)
   - [📂 Qué hay dentro](#-qué-hay-dentro)
@@ -40,41 +41,36 @@ Para que nos entendamos:
 
 | Aquí | En la vida real |
 | ---- | --------------- |
-| **Servidor MCP** | El mostrador con ventanillas de la universidad |
-| **Herramientas** | Cada ventanilla: matrícula, notas, biblioteca… |
-| **Skill** | El folleto que te dice en qué orden pedir tus papeles |
-| **Asistente de IA** | El que hace la gestión por ti |
+| **Servidor MCP** | La carta de un restaurante |
+| **Herramientas** | Lo que se puede pedir: entrantes, platos fuertes, postres |
+| **Skill** | La ficha que le dice al camarero en qué orden servir |
+| **Asistente de IA** | El camarero que pide por ti |
 
-La IA solo puede mirar por esas ventanillas, y dentro solo hay material publicado por el profesor. Por eso no se puede "acordar" de nada que no esté aquí.
+La IA solo puede pedir lo que aparece en la carta, y dentro solo hay material publicado por el profesor. Por eso no se puede "acordar" de nada que no esté aquí.
 
 ## 📂 Qué hay dentro
 
-Material del **Técnico Superior en Desarrollo de Aplicaciones Web (DAW)**, curso 2026-2027. De momento están publicadas las unidades de **Desarrollo Web en Entornos Servidor**; a medida que salgan las de 1º y las de los demás módulos, se van añadiendo solas a la herramienta:
+Material del **Técnico Superior en Desarrollo de Aplicaciones Web (DAW)**. Este curso se dan:
 
-| Fuente | Qué contiene |
-| ------ | ------------ |
-| 📖 **Guía DWES** | Índice de unidades, resultados de aprendizaje, vídeos y evaluación |
-| 📝 **UD01** · Introducción al desarrollo de software en servidor | Apuntes + soluciones + prácticas |
-| 📝 **UD02** · Desarrollo de servicios web en .NET | Apuntes + soluciones + prácticas |
-| 📝 **UD03** · Desarrollo de páginas web dinámicas en .NET | Apuntes + soluciones + prácticas |
-| 📝 **UD04** · Aplicaciones web híbridas y componentes de servidor | Apuntes + soluciones + prácticas |
-| 📝 **UD05** · Desarrollo de servicios web en JVM | Apuntes + soluciones + prácticas |
-| 🎬 **Presentaciones DWES** | Las transparencias de clase, también buscables |
-| 🛒 **Proyectos de la tienda** | TiendaDawApi (.NET), su versión CQRS, la de microservicios, TiendaDawWeb y TiendaDawApi (Spring Boot) |
-| 💬 **AulaChatNet** | El chat de aula con Blazor de la UD04 |
+- 📗 **1º de DAW**: Programación (PROG) y Entornos de Desarrollo (EDS)
+- 📘 **2º de DAW**: Desarrollo Web en Entorno de Servidor (DWES)
 
-> 💡 Los **proyectos recomendados para cada unidad** están en el README de esa unidad: la IA tiene que mirarlos ahí antes de proponerte uno.
+De cada módulo se expone **todo lo que haya publicado**: la guía (índice, resultados de aprendizaje y evaluación), las unidades con sus apuntes, soluciones y prácticas, las transparencias de clase y los proyectos recomendados.
+
+> 💡 **No hay listas de unidades escritas a propósito**: se descubren solas. El día que se publique una unidad nueva, aparecerá en la herramienta sin que nadie toque nada. Y los **proyectos recomendados para cada unidad** están en el README de esa unidad: la IA tiene que mirarlos ahí antes de proponerte uno.
 
 ## 🛠️ Herramientas
 
 | Herramienta | Estado | Para qué sirve |
 | ----------- | ------ | -------------- |
 | `list_sources` | ✅ disponible | Lista el material disponible: guía, unidades, presentaciones y proyectos |
-| `get_unit` | 🚧 en camino | Resumen de una unidad: contenidos, vídeos y proyectos recomendados |
-| `list_documents` | 🚧 en camino | Muestra los ficheros de una fuente (apuntes, soluciones, prácticas) |
-| `search` | 🚧 en camino | Busca dentro de los apuntes y presentaciones de una unidad |
-| `read` | 🚧 en camino | Trae el contenido completo de un apunte o de una transparencia |
-| `list_updates` | 🚧 en camino | Qué se ha publicado nuevo desde la última clase |
+| `get_unit` | ✅ disponible | Resumen de una unidad desde el README del profesor: contenidos, proyectos recomendados, vídeos y resultados de aprendizaje con sus criterios |
+| `get_module` | ✅ disponible | Resumen de un módulo desde su guía: unidades publicadas, resultados de aprendizaje y evaluación |
+| `list_outcomes` | ✅ disponible | Resultados de aprendizaje y criterios de evaluación de una unidad o módulo, tal como los describe el profesor |
+| `list_documents` | ✅ disponible | Muestra los ficheros reales de una fuente (apuntes, soluciones, prácticas) sin inventarse rutas |
+| `search` | ✅ disponible | Busca dentro de los apuntes, presentaciones y código de una unidad |
+| `read` | ✅ disponible | Trae el contenido literal de un apunte, transparencia o código, con su URL para citarlo |
+| `list_updates` | ✅ disponible | Qué se ha publicado nuevo desde la última clase |
 
 ## 🚀 Cómo se usa
 
@@ -99,11 +95,11 @@ Por ejemplo: *"Hazme un formulario de login como el de clase"*.
 La IA, siguiendo la skill, hará esto:
 
 ```
-1. list_sources            → qué material hay
-2. get_unit(UD03)          → qué se ha dado y qué proyectos tocan
-3. search(unit=UD03)       → dónde se explica eso en mis apuntes
-4. read(fichero concreto)  → lo lee entero
-5. Propuesta de código     → SOLO AHORA, y según lo leído
+1. list_sources                  → qué material hay
+2. get_unit("dwes-UD03")         → qué se ha dado y qué proyectos tocan
+3. search(unit="dwes-UD03")      → dónde se explica eso en mis apuntes
+4. read(fichero concreto)        → lo lee entero
+5. Propuesta de código           → SOLO AHORA, y según lo leído
 ```
 
 Ese orden no es opcional: hasta que no recorra los pasos, la skill no le deja proponer código.
