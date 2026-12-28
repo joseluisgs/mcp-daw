@@ -45,7 +45,7 @@ describe("docs + FTS5", () => {
   test("indexa, busca sin importar acentos y filtra por unidad", async () => {
     await d1.replaceDocs("profe/repo-dos", "ud01.md", [
       {
-        unidad: "UD01",
+        unidad: "dwes-UD01",
         tipo: "notes",
         titulo: "Validación",
         seq: 0,
@@ -54,7 +54,7 @@ describe("docs + FTS5", () => {
     ]);
     await d1.replaceDocs("profe/repo-dos", "ud02.md", [
       {
-        unidad: "UD02",
+        unidad: "dwes-UD02",
         tipo: "notes",
         titulo: "JWT",
         seq: 0,
@@ -66,10 +66,11 @@ describe("docs + FTS5", () => {
     const hits = await d1.search({ terminos: ["validacion"], limit: 10 });
     expect(hits.some((h) => h.path === "ud01.md")).toBe(true);
 
-    // Filtro por unidad: la regla de seguridad aplicada en SQL.
+    // Filtro por unidad: la regla de seguridad aplicada en SQL (el valor
+    // va calificado, como lo escribe el índice).
     const soloUd02 = await d1.search({
       terminos: ["validacion", "token"],
-      unidad: "UD02",
+      unidad: "dwes-UD02",
       limit: 10,
     });
     expect(soloUd02.every((h) => h.path === "ud02.md")).toBe(true);
@@ -79,7 +80,7 @@ describe("docs + FTS5", () => {
   test("sustituir un fichero sin contenido lo borra también del índice", async () => {
     await d1.replaceDocs("profe/repo-tres", "borrar.md", [
       {
-        unidad: "UD01",
+        unidad: "dwes-UD01",
         tipo: "notes",
         titulo: "Temp",
         seq: 0,

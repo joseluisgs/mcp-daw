@@ -51,14 +51,17 @@ export async function resolveUnit(
   const texto = input.trim();
 
   // Unidades realmente publicadas, por módulo: es la verdad contra la que
-  // se comprueba todo (no hay lista local que mantener).
+  // se comprueba todo (no hay lista local que mantener). Se guardan
+  // calificadas ("dwes-UD03") y aquí se comparan sin el prefijo, que es
+  // como llega la petición del agente.
   const { sources } = await listSources({ kind: "notes" });
   const publicadas = (modulo: ModuleSpec): Set<string> =>
     new Set(
       sources
         .filter((s) => s.id.startsWith(`${modulo.id}-`))
         .map((s) => s.units?.[0])
-        .filter((u): u is string => !!u),
+        .filter((u): u is string => !!u)
+        .map((u) => u.replace(`${modulo.id}-`, "")),
     );
 
   const calificada = RE_CALIFICADA.exec(texto);

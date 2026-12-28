@@ -89,13 +89,15 @@ export async function search(params: SearchParams): Promise<SearchResponse> {
 
   // El filtro de unidad se resuelve contra las fuentes descubiertas: una
   // unidad ambigua sin módulo es error explícito (regla C), nunca un
-  // "la primera que caiga" que traería material de otro curso.
+  // "la primera que caiga" que traería material de otro curso. El índice
+  // guarda la unidad calificada ("dwes-UD03"), así que se filtra con el
+  // mismo string que pidió el agente: un solo formato de extremo a extremo.
   let unidad: string | undefined;
   let alcance: string | undefined;
   if (params.unit) {
     const resuelta = await resolveUnit(params.unit, params.module);
     if (!resuelta.ok) return { ok: false, error: resuelta.error };
-    unidad = resuelta.unit;
+    unidad = resuelta.qualified;
     alcance = resuelta.qualified;
   }
 

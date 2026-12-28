@@ -19,7 +19,7 @@ export interface ModuloResumen {
   name: string;
   /** Guía del módulo, si está publicada (repo -00). */
   guide: { repo: string; url: string } | null;
-  /** Unidades publicadas hoy, descubiertas de GitHub. */
+  /** Unidades publicadas hoy, descubiertas de GitHub (calificadas: "dwes-UD01"). */
   units: string[];
   /** RA y criterios tal como están en la guía. */
   outcomes: Outcome[];

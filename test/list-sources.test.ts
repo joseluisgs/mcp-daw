@@ -39,10 +39,11 @@ describe("listSources (autodescubrimiento)", () => {
       "tiendadawapi-netcore",
       "tiendadawweb-netcore",
     ]);
-    // El mismo proyecto enlazado por dos unidades acumula ambas (UD02 y UD04).
+    // El mismo proyecto enlazado por dos unidades acumula ambas, ya
+    // calificadas con su módulo (UD02 y UD04 de DWES).
     expect(proyectos.find((p) => p.id === "tiendadawapi-netcore")?.units).toEqual([
-      "UD02",
-      "UD04",
+      "dwes-UD02",
+      "dwes-UD04",
     ]);
   });
 
@@ -132,7 +133,7 @@ describe("restricciones del profesor", () => {
   test("la UD01 no tiene proyecto asignado (no tiene proyecto integrador)", async () => {
     const { sources } = await listSources();
     const proyectosUd01 = sources.filter(
-      (s) => s.kind === "project" && s.units?.includes("UD01"),
+      (s) => s.kind === "project" && s.units?.includes("dwes-UD01"),
     );
     expect(proyectosUd01).toHaveLength(0);
   });

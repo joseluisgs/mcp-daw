@@ -75,11 +75,12 @@ export interface Source {
   /** Subcarpeta dentro del repo (solo presentaciones). */
   path?: string;
   /**
-   * Unidades a las que pertenece el material (UD01..). Es una lista y no un
-   * único valor porque un mismo repo puede dar servicio a varias unidades:
-   * un proyecto puede ser el de la UD02 y a la vez contener el cliente de la
-   * UD04. Este campo es el que permite acotar search por unidad sin traer
-   * material de una unidad superior.
+   * Unidades a las que pertenece el material, CALIFICADAS con el módulo
+   * ("dwes-UD01", lista separada por comas cuando hay varias). Es el mismo
+   * formato que se acepta como parámetro en search/get_unit: guardar y
+   * pedir lo mismo es lo que impide que la UD03 de un módulo se confunda
+   * con la de otro. Un repo puede servir a varias unidades: un proyecto
+   * puede ser el de la UD02 y a la vez contener el cliente de la UD04.
    */
   units?: string[];
   url: string;

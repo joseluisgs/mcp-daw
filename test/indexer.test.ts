@@ -11,12 +11,13 @@ import { asegurarEsquema } from "./asegurar-esquema";
 beforeAll(asegurarEsquema);
 
 // Fuente falsa: el indexador trabaja sobre cualquier Source, así que el test
-// no depende de tus repos reales ni toca la red.
+// no depende de tus repos reales ni toca la red. Las unidades van calificadas
+// igual que las que construye el descubrimiento.
 const FUENTE: Source = {
   id: "test-idx",
   kind: "notes",
   course: "2DAW",
-  units: ["UD01"],
+  units: ["dwes-UD01"],
   name: "Repo de prueba",
   repo: "profe/repo-idx",
   url: "https://github.com/profe/repo-idx",
@@ -173,6 +174,40 @@ describe("reindexRepo", () => {
     expect(segunda.procesados).toBe(10); // termina lo que quedó
     expect(segunda.pendientes).toBe(0);
   });
+
+  test("las transparencias se guardan calificadas con la carpeta de su módulo", async () => {
+    const FUENTE_SLIDES: Source = {
+      id: "slides-dwes",
+      kind: "slides",
+      course: "2DAW",
+      name: "Presentaciones DWES",
+      repo: FUENTE.repo,
+      path: "DWES",
+      url: "https://github.com/profe/repo-idx/tree/main/DWES",
+    };
+    instalarRed({
+      arbol: { tree: [{ path: "DWES/UD03.md", sha: "s1", type: "blob" }] },
+      ficheros: { "DWES/UD03.md": DIAPOSITIVA },
+    });
+
+    await reindexRepo(FUENTE_SLIDES);
+
+    // La carpeta (DWES) califica el UD03 del nombre: casa con "dwes-UD03"…
+    const conModulo = await d1.search({
+      terminos: ["valida"],
+      unidad: "dwes-UD03",
+      limit: 5,
+    });
+    expect(conModulo.some((h) => h.path === "DWES/UD03.md")).toBe(true);
+
+    // …y un "UD03" suelto ya no casaría con esta fila de otro módulo.
+    const sinCalificar = await d1.search({
+      terminos: ["valida"],
+      unidad: "UD03",
+      limit: 5,
+    });
+    expect(sinCalificar.some((h) => h.path === "DWES/UD03.md")).toBe(false);
+  });
 });
 
 describe("clasificador (por extensión, nunca por carpeta)", () => {
@@ -240,7 +275,7 @@ describe("purga de fuentes dadas de baja", () => {
       await d1.upsertTree(repo, { path: "apunte.md", sha: "1", kind: "prose" });
       await d1.replaceDocs(repo, "apunte.md", [
         {
-          unidad: "UD01",
+          unidad: "dwes-UD01",
           tipo: "notes",
           titulo: "Apunte",
           seq: 0,
@@ -257,7 +292,7 @@ describe("purga de fuentes dadas de baja", () => {
         name: "Repo vivo",
         repo: vivo,
         url: `https://github.com/${vivo}`,
-        units: ["UD01"],
+        units: ["dwes-UD01"],
       },
     ];
 

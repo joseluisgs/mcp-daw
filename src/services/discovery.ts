@@ -92,7 +92,11 @@ export function construirFuentes(repos: string[]): Source[] {
         id: `${modulo.id}-${numero}`,
         kind: "notes",
         course: modulo.course,
-        units: [`UD${numero}`],
+        // Calificada con el módulo ("dwes-UD03"): es el mismo formato que se
+        // acepta como parámetro en search/get_unit, y así una fila del índice
+        // jamás puede confundirse con la UD03 de otro módulo (la fuga que
+        // obligó a calificar los datos, ver test de regresión en search).
+        units: [`${modulo.id}-UD${numero}`],
         // El nombre legible es el del repo: lo escribió él al publicarlo, no
         // hay que mantener una lista de títulos aparte.
         name: repo.replace(`${OWNER}/`, ""),
@@ -153,6 +157,10 @@ export async function descubrirProyectos(base: Source[]): Promise<Source[]> {
             course: fuente.course,
             name: proyecto.name,
             repo,
+            // Hereda la unidad calificada de la guía/unidad que lo enlaza
+            // ("dwes-UD03"). Si otro módulo enlaza el mismo repo, se
+            // acumula su unidad: el proyecto queda disponible para el
+            // filtro de unidad de los dos módulos, sin caso borde.
             units: [fuente.units?.[0]].filter((u): u is string => !!u),
             url: ghUrl(repo),
           });

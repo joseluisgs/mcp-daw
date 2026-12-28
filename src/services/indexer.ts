@@ -216,7 +216,12 @@ function unidadDe(source: Source, path: string): string | null {
   // (UD01-1.md, UD03.md…); en el resto manda la unidad de la fuente.
   if (source.kind === "slides") {
     const coincidencia = path.match(/UD\d{2}/i);
-    return coincidencia ? coincidencia[0].toUpperCase() : null;
+    if (!coincidencia) return null;
+    // La carpeta es el código del módulo (DWES → dwes), así que la
+    // transparencia se guarda calificada igual que el resto del material:
+    // "dwes-UD03", nunca un "UD03" suelto que casaría con otros módulos.
+    const modulo = (source.path ?? source.id.replace(/^slides-/, "")).toLowerCase();
+    return `${modulo}-${coincidencia[0].toUpperCase()}`;
   }
   return source.units?.join(",") ?? null;
 }

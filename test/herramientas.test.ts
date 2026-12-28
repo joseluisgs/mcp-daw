@@ -43,7 +43,8 @@ describe("search", () => {
     await d1.deleteDocs("profe/busqueda");
     await d1.replaceDocs("profe/busqueda", "ud03.md", [
       {
-        unidad: "UD03",
+        // Calificada: es lo que escribe el índice (y lo que pide search).
+        unidad: "dwes-UD03",
         tipo: "notes",
         titulo: "Validaciones",
         seq: 0,
@@ -52,7 +53,7 @@ describe("search", () => {
     ]);
     await d1.replaceDocs("profe/busqueda", "proyecto.cs", [
       {
-        unidad: "UD02,UD04",
+        unidad: "dwes-UD02,dwes-UD04",
         tipo: "project",
         titulo: "PedidoService",
         seq: 0,
@@ -90,6 +91,34 @@ describe("search", () => {
     expect(ud05.results).toHaveLength(0);
   });
 
+  test("una unidad no se cruza con la de otro módulo (regresión)", async () => {
+    // Reproduce el fallo real: buscando en "dwes-UD03" aparecía material de
+    // EDS ("eds-UD03"), de otro curso. La unidad va calificada en el índice
+    // y el filtro usa el mismo string, así que el cruce es imposible.
+    const repoEds = "joseluisgs/EntornosDesarrollo-03-2026-2027";
+    await d1.deleteDocs(repoEds);
+    await d1.replaceDocs(repoEds, "practicas/06-practica04.md", [
+      {
+        unidad: "eds-UD03",
+        tipo: "notes",
+        titulo: "Práctica de EDS",
+        seq: 0,
+        texto: "validacion de formularios en los entornos de desarrollo",
+      },
+    ]);
+
+    const res = await search({ query: "validacion formularios", unit: "dwes-UD03" });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+
+    // El material de la unidad pedida sigue saliendo…
+    expect(res.results.some((r) => r.path === "ud03.md")).toBe(true);
+    // …y el de la misma número de unidad en otro módulo, jamás.
+    expect(res.results.some((r) => r.repo === repoEds)).toBe(false);
+
+    await d1.deleteDocs(repoEds);
+  });
+
   test("una unidad ambigua sin módulo es error, no la primera que caiga", async () => {
     // UD03 existe en DWES, PROG y EDS: servir "la primera" traería material
     // de otro curso (decisión C del profesor).
@@ -123,7 +152,7 @@ describe("search", () => {
     await d1.deleteDocs(repo);
     await d1.replaceDocs(repo, "apuntes/validacion.md", [
       {
-        unidad: "UD03",
+        unidad: "dwes-UD03",
         tipo: "notes",
         titulo: "Validación",
         seq: 0,
@@ -311,8 +340,15 @@ describe("get_module", () => {
       "joseluisgs/DesarrolloWebEntornosServidor-00-2026-2027",
     );
     // Las unidades salen del descubrimiento (los fixtures), de una lista
-    // escrita en el servicio.
-    expect(res.modulo.units).toEqual(["UD01", "UD02", "UD03", "UD04", "UD05"]);
+    // escrita en el servicio. Van calificadas: el agente puede pasar el
+    // valor tal cual a get_unit/search sin recomponer nada.
+    expect(res.modulo.units).toEqual([
+      "dwes-UD01",
+      "dwes-UD02",
+      "dwes-UD03",
+      "dwes-UD04",
+      "dwes-UD05",
+    ]);
     // RA de la guía, en el formato numerado que usas tú.
     expect(res.modulo.outcomes.map((o) => o.code)).toEqual(["RA1", "RA2"]);
     expect(res.modulo.outcomes[0].criteria).toHaveLength(1);
