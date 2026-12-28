@@ -70,14 +70,26 @@ jobs:
         run: |
           n=0
           racha=0
+          fallos=0
           # Una pasada por llamada (límite de CPU del plan gratuito). Se para
           # cuando hay una ronda completa (fuentes pasadas) sin pendientes.
+          # Un HTML o un timeout puntual de Cloudflare NO tira el job: se
+          # reintenta (hasta 10 seguidos con 5 s de espera) — solo falla el
+          # fallo persistente.
           while [ "$n" -lt 500 ]; do
-            respuesta=$(curl -sS -X POST -H "Authorization: Bearer $REINDEX_TOKEN" "$WORKER_URL/reindex") || {
-              echo "Sin respuesta del Worker"; exit 1; }
-            if [ "$(echo "$respuesta" | jq -r '.ok // false')" != "true" ]; then
-              echo "El Worker rechazó la pasada: $respuesta"; exit 1
+            respuesta=$(curl -sS --connect-timeout 10 --max-time 120 \
+              -X POST -H "Authorization: Bearer $REINDEX_TOKEN" \
+              "$WORKER_URL/reindex" 2>/dev/null) || respuesta=""
+            if [ "$(printf '%s' "$respuesta" | jq -r '.ok // false' 2>/dev/null)" != "true" ]; then
+              fallos=$((fallos + 1))
+              if [ "$fallos" -ge 10 ]; then
+                echo "Fallo persistente tras $fallos intentos: ${respuesta:-sin respuesta}"; exit 1
+              fi
+              echo "Pasada no válida (intento $fallos); se reintenta en 5 s…"
+              sleep 5
+              continue
             fi
+            fallos=0
             pendientes=$(echo "$respuesta" | jq -r '.pendientes')
             fuentes=$(echo "$respuesta" | jq -r '.fuentes')
             n=$((n + 1))
