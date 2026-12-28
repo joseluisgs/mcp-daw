@@ -7,8 +7,6 @@
 
 **Servidor MCP con todo el material del Técnico Superior en Desarrollo de Aplicaciones Web para que la IA consulte los apuntes, presentaciones y proyectos de referencia usados en clase de [joseluisgs.dev](https://joseluisgs.dev) antes de proponerte código o cualquier tipo de solución para que esta sea más fiel a lo que se enseña en el aula.**
 
-📖 ¿Te interesa cómo está construido por dentro? Mira los apuntes técnicos: [docs/arquitectura.md](docs/arquitectura.md).
-
 ## 📑 Tabla de Contenidos
 
 - [mcp-daw 🎓](#mcp-daw-)
@@ -18,6 +16,7 @@
   - [📂 Qué hay dentro](#-qué-hay-dentro)
   - [🛠️ Herramientas](#️-herramientas)
   - [🚀 Cómo se usa](#-cómo-se-usa)
+  - [📖 Documentación técnica](#-documentación-técnica)
   - [⛔ Lo que esta herramienta no hace](#-lo-que-esta-herramienta-no-hace)
   - [👨‍💻 Autor](#-autor)
     - [Contacto](#contacto)
@@ -132,6 +131,10 @@ La IA, siguiendo la skill, hará esto:
 ```
 
 Ese orden no es opcional: hasta que no recorra los pasos, la skill no le deja proponer código.
+
+## 📖 Documentación técnica
+
+Los apuntes de arquitectura del proyecto —qué hay dentro, cómo funciona cada herramienta, cómo se indexa el material y cuándo se actualiza lo que ve el agente— están en [docs/arquitectura.md](docs/arquitectura.md).
 
 ## ⛔ Lo que esta herramienta no hace
 
