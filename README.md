@@ -99,7 +99,7 @@ No pide usuario ni contraseña: solo expone material público del profesor.
 
 **Paso 2 · Carga la skill de tu unidad**
 
-La skill es el fichero de instrucciones que obliga a la IA a consultar el material antes de proponerte nada. Están en este repositorio, dentro de `skills/<curso>/<unidad>/SKILL.md` (por ejemplo `skills/2DAW/dwes-UD03/SKILL.md`): descarga la carpeta de tu unidad y cárgala según tu asistente.
+La skill es el fichero de instrucciones que obliga a la IA a consultar el material antes de proponerte nada. Están en este repositorio, dentro de `skills/<módulo>/<unidad>/SKILL.md` (por ejemplo `skills/DWES/UD03/SKILL.md`): descarga la carpeta de tu unidad, dale el prefijo del módulo (`dwes-UD03`) para que no choque con la de otro módulo, y cárgala según tu asistente.
 
 **Claude** (claude.ai, app de escritorio o Claude Code)
 
