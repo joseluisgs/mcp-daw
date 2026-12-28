@@ -33,12 +33,45 @@ export interface ReindexResult {
   borrados: number;
 }
 
+/**
+ * Purga del índice los repos que ya no son fuente: repo borrado o renombrado,
+ * módulo fuera de fuentes.json… Sin esto, su material seguiría saliendo en
+ * `search` para siempre, sin `source_id` y sin forma de leerlo.
+ *
+ * Se ejecuta en cada pasada del cron: una consulta barata y como mucho unos
+ * borrados. No se registran novedades en `list_updates`: es mantenimiento,
+ * no contenido nuevo.
+ *
+ * @returns número de repos purgados
+ */
+export async function purgarFuentesDadasDeBaja(
+  sources: Source[],
+): Promise<number> {
+  const vivos = new Set(sources.map((s) => s.repo));
+  const indexados = await d1.listReposIndexados();
+  let purgados = 0;
+  for (const repo of indexados) {
+    if (vivos.has(repo)) continue;
+    await d1.deleteDocs(repo);
+    await d1.deleteTree(repo);
+    purgados++;
+  }
+  return purgados;
+}
+
 /** Reindexa UN repo (el que toque según el cursor rotatorio) y devuelve el resultado. */
 export async function reindexOne(): Promise<ReindexResult | null> {
   // La lista de fuentes es la descubierta: el cursor rota sobre lo que
   // existe hoy, no sobre un inventario fijo.
   const { sources } = await listSources();
   if (sources.length === 0) return null;
+
+  // Índice sin material huérfano: lo que dejó de ser fuente (repo borrado o
+  // renombrado, módulo fuera de fuentes.json) se purga en cada pasada. Va
+  // después del guardia de lista vacía a propósito: una config vacía o mal
+  // resuelta no debe barrer el índice entero.
+  await purgarFuentesDadasDeBaja(sources);
+
   const cursor = Number((await d1.getMeta(META_CURSOR)) ?? "0");
   const source = sources[cursor % sources.length];
 

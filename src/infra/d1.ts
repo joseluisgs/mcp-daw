@@ -174,6 +174,23 @@ export const d1 = {
       .run();
   },
 
+  /** Borra el árbol completo de un repo (purga de fuentes dadas de baja). */
+  async deleteTree(repo: string): Promise<void> {
+    await db().prepare("DELETE FROM trees WHERE repo = ?").bind(repo).run();
+  },
+
+  /**
+   * Repos con contenido en el índice. El árbol es el manifiesto de lo
+   * indexado (se actualiza con cada fichero), así que con esta lista se
+   * sabe qué repos deberían seguir siendo fuente.
+   */
+  async listReposIndexados(): Promise<string[]> {
+    const res = await db()
+      .prepare("SELECT DISTINCT repo FROM trees")
+      .all<{ repo: string }>();
+    return (res.results ?? []).map((r) => r.repo);
+  },
+
   /**
    * Búsqueda FTS5. `terminos` llegan ya normalizados; aquí se monta la
    * expresión entre comillas para que el usuario no pueda romper la sintaxis

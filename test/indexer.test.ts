@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { d1 } from "../src/infra/d1";
-import { reindexRepo } from "../src/services/indexer";
+import { reindexRepo, purgarFuentesDadasDeBaja } from "../src/services/indexer";
 import type { Source } from "../src/sources";
 import { extractMarkdown } from "../src/indexer/extract/markdown";
 import { extractSlidev } from "../src/indexer/extract/slidev";
@@ -221,5 +221,78 @@ describe("extractores", () => {
     expect(texto).toContain("patrón Strategy");
     expect(texto).toContain("soluciones patrones pagocontext");
     expect(texto).not.toContain("public class PagoContext {");
+  });
+});
+
+describe("purga de fuentes dadas de baja", () => {
+  test("borra el índice de un repo que ya no es fuente y conserva los vivos", async () => {
+    const vivo = "joseluisgs/repo-vivo";
+    const muerto = "joseluisgs/repo-eliminado";
+
+    // Estado conocido: además de los dos de este test, se limpia el árbol
+    // del repo de los tests anteriores (sus docs ya los quita el beforeEach).
+    for (const repo of [vivo, muerto, FUENTE.repo]) {
+      await d1.deleteDocs(repo);
+      await d1.deleteTree(repo);
+    }
+
+    for (const repo of [vivo, muerto]) {
+      await d1.upsertTree(repo, { path: "apunte.md", sha: "1", kind: "prose" });
+      await d1.replaceDocs(repo, "apunte.md", [
+        {
+          unidad: "UD01",
+          tipo: "notes",
+          titulo: "Apunte",
+          seq: 0,
+          texto: "contenido de prueba que debe sobrevivir solo en el vivo",
+        },
+      ]);
+    }
+
+    const fuentes: Source[] = [
+      {
+        id: "vivo-01",
+        kind: "notes",
+        course: "2DAW",
+        name: "Repo vivo",
+        repo: vivo,
+        url: `https://github.com/${vivo}`,
+        units: ["UD01"],
+      },
+    ];
+
+    const purgados = await purgarFuentesDadasDeBaja(fuentes);
+    expect(purgados).toBe(1);
+
+    const indexados = await d1.listReposIndexados();
+    expect(indexados).toContain(vivo);
+    expect(indexados).not.toContain(muerto);
+
+    // El material muerto ya no aparece en search; el vivo sigue ahí.
+    const hits = await d1.search({ terminos: ["contenido"], limit: 10 });
+    expect(hits.map((h) => h.repo)).toEqual([vivo]);
+  });
+
+  test("un repo que sigue en la lista de fuentes no se toca", async () => {
+    // El guardia de "lista vacía no se purga nada" vive en reindexOne; aquí
+    // se comprueba el contrato de la función: solo borra lo que NO esté en
+    // la lista de fuentes viva.
+    const repo = "joseluisgs/repo-que-sigue";
+    // Estado conocido: también se limpia lo que dejó el test anterior.
+    for (const r of [repo, "joseluisgs/repo-vivo", "joseluisgs/repo-eliminado", FUENTE.repo]) {
+      await d1.deleteDocs(r);
+      await d1.deleteTree(r);
+    }
+    await d1.upsertTree(repo, { path: "a.md", sha: "1", kind: "prose" });
+
+    // Lista con el repo: no se toca.
+    const purgados = await purgarFuentesDadasDeBaja([
+      { id: "sigue-01", kind: "notes", course: "2DAW", name: "Sigue", repo, url: `https://github.com/${repo}` },
+    ]);
+    expect(purgados).toBe(0);
+    expect(await d1.listReposIndexados()).toContain(repo);
+
+    await d1.deleteDocs(repo);
+    await d1.deleteTree(repo);
   });
 });
