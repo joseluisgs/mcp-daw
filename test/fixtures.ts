@@ -48,6 +48,23 @@ export const REPOS_FAKE: string[] = [
 
 /** READMEs falsos de las unidades (de aquí salen los proyectos). */
 export const READMES_FAKE: Record<string, string> = {
+  // Guía del módulo: en tus guías los RA vienen como lista numerada 1..N
+  // (el orden oficial del RD 405/2023), que se rotula como RA1..RAN.
+  "DesarrolloWebEntornosServidor-00-2026-2027": `# Guía DWES — Desarrollo Web en Entorno de Servidor
+
+## Contenido
+1. [Introducción y arquitectura](01-introduccion.md)
+2. [Servicios web en .NET](02-servicios.md)
+
+## Resultados de Aprendizaje y Criterios de Evaluación
+1. Conoce la arquitectura cliente-servidor de la web.
+
+   - a) Se ha identificado la arquitectura cliente-servidor.
+
+2. Desarrolla servicios web REST en .NET.
+
+   - a) Se han creado servicios que cumplen las restricciones de la norma.
+`,
   "DesarrolloWebEntornosServidor-02-2026-2027": `# Servicios web
 
 ## Contenido
@@ -102,6 +119,11 @@ export function mockearDescubrimiento(): ReturnType<typeof vi.spyOn> {
     if (url.includes("api.github.com/users/") && url.includes("/repos")) {
       // Una sola página: el test no necesita paginar.
       return Response.json(REPOS_FAKE.map((r) => ({ name: r.split("/")[1] })));
+    }
+
+    if (url.includes("api.github.com/repos/")) {
+      // Metadatos de un repo (fetchRepoMeta): rama por defecto.
+      return Response.json({ default_branch: "main" });
     }
 
     if (url.includes("raw.githubusercontent.com")) {

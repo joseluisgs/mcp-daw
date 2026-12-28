@@ -3,10 +3,11 @@ import { env } from "cloudflare:workers";
 import { d1 } from "../src/infra/d1";
 import { search, tokenize } from "../src/services/search";
 import { getUnit, parseReadme } from "../src/services/unit";
+import { getModule, getOutcomes } from "../src/services/module";
 import { listDocuments } from "../src/services/tree";
 import { listUpdates } from "../src/services/updates";
 import { asegurarEsquema } from "./asegurar-esquema";
-import { sembrarFuentes } from "./fixtures";
+import { mockearDescubrimiento, sembrarFuentes } from "./fixtures";
 
 beforeAll(asegurarEsquema);
 
@@ -252,6 +253,73 @@ Codificado con corazón por el profesor.
     if (res.ok) return;
     expect(res.error).toContain("list_sources");
     expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe("get_module", () => {
+  test("resumen desde la guía y las unidades descubiertas", async () => {
+    mockearDescubrimiento();
+
+    const res = await getModule("dwes");
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.modulo.course).toBe("2DAW");
+    expect(res.modulo.name).toContain("Desarrollo Web");
+    expect(res.modulo.guide?.repo).toBe(
+      "joseluisgs/DesarrolloWebEntornosServidor-00-2026-2027",
+    );
+    // Las unidades salen del descubrimiento (los fixtures), de una lista
+    // escrita en el servicio.
+    expect(res.modulo.units).toEqual(["UD01", "UD02", "UD03", "UD04", "UD05"]);
+    // RA de la guía, en el formato numerado que usas tú.
+    expect(res.modulo.outcomes.map((o) => o.code)).toEqual(["RA1", "RA2"]);
+    expect(res.modulo.outcomes[0].criteria).toHaveLength(1);
+  });
+
+  test("módulo inexistente avisa con los disponibles", async () => {
+    // El fallo ocurre antes de tocar la red: ni siquiera se descubre nada.
+    const res = await getModule("smt");
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error).toContain("list_sources");
+  });
+});
+
+describe("list_outcomes", () => {
+  test("del módulo entero salen de la guía", async () => {
+    mockearDescubrimiento();
+
+    const res = await getOutcomes({ module: "dwes" });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.scope).toEqual({ module: "dwes" });
+    expect(res.outcomes.map((o) => o.code)).toEqual(["RA1", "RA2"]);
+    expect(res.outcomes[1].criteria[0].text).toContain("servicios");
+  });
+
+  test("de una unidad concreta salen de su README", async () => {
+    mockearDescubrimiento();
+
+    const res = await getOutcomes({ unit: "dwes-UD02" });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.scope).toEqual({ unit: "dwes-UD02" });
+    expect(res.outcomes.map((o) => o.code)).toEqual(["RA6"]);
+  });
+
+  test("sin unit ni module pide que se indique alguno", async () => {
+    const res = await getOutcomes({});
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error).toContain("module");
+  });
+
+  test("unidad ambigua sin módulo pide el calificador", async () => {
+    await sembrarFuentes();
+    const res = await getOutcomes({ unit: "UD03" });
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error).toContain("dwes-UD03");
   });
 });
 

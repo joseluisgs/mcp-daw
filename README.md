@@ -65,8 +65,8 @@ De cada módulo se expone **todo lo que haya publicado**: la guía (índice, res
 | ----------- | ------ | -------------- |
 | `list_sources` | ✅ disponible | Lista el material disponible: guía, unidades, presentaciones y proyectos |
 | `get_unit` | ✅ disponible | Resumen de una unidad desde el README del profesor: contenidos, proyectos recomendados, vídeos y resultados de aprendizaje con sus criterios |
-| `get_module` | 🚧 en preparación | Resumen de un módulo desde su guía: unidades publicadas, resultados de aprendizaje y evaluación |
-| `list_outcomes` | 🚧 en preparación | Resultados de aprendizaje y criterios de evaluación de una unidad o módulo, tal como los describe el profesor |
+| `get_module` | ✅ disponible | Resumen de un módulo desde su guía: unidades publicadas, resultados de aprendizaje y evaluación |
+| `list_outcomes` | ✅ disponible | Resultados de aprendizaje y criterios de evaluación de una unidad o módulo, tal como los describe el profesor |
 | `list_documents` | ✅ disponible | Muestra los ficheros reales de una fuente (apuntes, soluciones, prácticas) sin inventarse rutas |
 | `search` | ✅ disponible | Busca dentro de los apuntes, presentaciones y código de una unidad |
 | `read` | ✅ disponible | Trae el contenido literal de un apunte, transparencia o código, con su URL para citarlo |
