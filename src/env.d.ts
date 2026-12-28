@@ -6,6 +6,13 @@ declare namespace Cloudflare {
     CACHE: KVNamespace;
     /** La verdad: índice de búsqueda D1 con FTS5 (nivel 1, arquitectura §4.1). */
     DB: D1Database;
+    /**
+     * PAT fine-grained de GitHub (solo Contents: read). Opcional: sin él el
+     * servidor sigue funcionando con la cuota anónima (60 llamadas/h), que
+     * solo aguanta un corpus pequeño. En local vive en .dev.vars; en
+     * producción, en un secret de Cloudflare.
+     */
+    GITHUB_TOKEN?: string;
   }
 }
 

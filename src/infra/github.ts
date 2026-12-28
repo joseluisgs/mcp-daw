@@ -1,5 +1,6 @@
 // Acceso a GitHub: metadatos desde la API (una llamada, con cuota) y contenido
 // desde raw.githubusercontent.com (sin consumir cuota de API).
+import { env } from "cloudflare:workers";
 
 export interface FileInfo {
   /** Huella dactilar del contenido: es la clave de la caché de texto. */
@@ -27,13 +28,7 @@ export async function getFileInfo(
   path: string,
 ): Promise<FileInfo | null> {
   const url = `https://api.github.com/repos/${repo}/contents/${encodePath(path)}`;
-  const res = await fetch(url, {
-    headers: {
-      Accept: "application/vnd.github+json",
-      // GitHub exige User-Agent; sin él responde 403.
-      "User-Agent": "mcp-daw",
-    },
-  });
+  const res = await fetch(url, { headers: apiHeaders() });
 
   if (res.status === 404) return null;
   if (res.status === 403 || res.status === 429) {
@@ -70,12 +65,22 @@ export async function fetchRaw(url: string): Promise<string> {
 
 // --- helpers del indexador -------------------------------------------------
 
-function apiHeaders(): Record<string, string> {
-  return {
+/**
+ * Cabeceras de la API de GitHub.
+ *
+ * Si hay token (GITHUB_TOKEN), se envía: 5.000 llamadas/h en vez de 60, que
+ * es lo que cuesta un reindexado completo. Sin él, la petición sale anónima y
+ * el servidor se comporta exactamente igual que antes — por eso es opcional.
+ */
+export function apiHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     // GitHub exige User-Agent; sin él responde 403.
     "User-Agent": "mcp-daw",
   };
+  const token = env.GITHUB_TOKEN;
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
 }
 
 export interface RepoMeta {

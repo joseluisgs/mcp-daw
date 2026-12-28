@@ -24,7 +24,7 @@ import {
 } from "../sources";
 import { parseReadme } from "../domain/readme";
 import { cacheGetJson, cachePutJson, cacheKeys, ttls } from "../infra/cache";
-import { fetchRawFile } from "../infra/github";
+import { apiHeaders, fetchRawFile } from "../infra/github";
 
 // GitHub devuelve hasta 100 repos por página; el tope de páginas es una
 // red de seguridad para no girar sin fin si algo falla.
@@ -188,13 +188,7 @@ async function fetchOwnerRepos(): Promise<string[]> {
   for (let page = 1; page <= MAX_PAGINAS; page++) {
     const res = await fetch(
       `https://api.github.com/users/${OWNER}/repos?per_page=${POR_PAGINA}&page=${page}&type=owner`,
-      {
-        headers: {
-          Accept: "application/vnd.github+json",
-          // GitHub exige User-Agent; sin él responde 403.
-          "User-Agent": "mcp-daw",
-        },
-      },
+      { headers: apiHeaders() },
     );
     if (res.status === 403 || res.status === 429) {
       throw new Error(
