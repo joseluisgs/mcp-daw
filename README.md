@@ -7,6 +7,8 @@
 
 **Servidor MCP con todo el material del Técnico Superior en Desarrollo de Aplicaciones Web para que la IA consulte los apuntes, presentaciones y proyectos de referencia usados en clase de [joseluisgs.dev](https://joseluisgs.dev) antes de proponerte código o cualquier tipo de solución para que esta sea más fiel a lo que se enseña en el aula.**
 
+📖 ¿Te interesa cómo está construido por dentro? Mira los apuntes técnicos: [docs/arquitectura.md](docs/arquitectura.md).
+
 ## 📑 Tabla de Contenidos
 
 - [mcp-daw 🎓](#mcp-daw-)
