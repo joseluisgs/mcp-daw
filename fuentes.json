@@ -1,0 +1,10 @@
+{
+  "owner": "joseluisgs",
+  "year": "2026-2027",
+  "slides": "slidev-presentaciones-2026-2027",
+  "modules": [
+    { "code": "DWES", "course": "2DAW", "repo": "DesarrolloWebEntornosServidor" },
+    { "code": "PROG", "course": "1DAW", "repo": "Programacion" },
+    { "code": "EDS", "course": "1DAW", "repo": "EntornosDesarrollo" }
+  ]
+}

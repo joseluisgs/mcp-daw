@@ -37,7 +37,8 @@ export function classifyFile(
 
   if (ext === ".md" || ext === ".txt" || ext === ".rst") {
     // Repo de presentaciones → todo su markdown es transparencia.
-    if (repo === SLIDES_REPO) return "slides";
+    // Repo de transparencias (configurable: algún año puede no haberlo).
+    if (SLIDES_REPO && repo === SLIDES_REPO) return "slides";
     if (contenido && esFrontmatterSlidev(contenido)) return "slides";
     return "prose";
   }

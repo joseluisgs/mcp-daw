@@ -18,12 +18,23 @@ export const cacheKeys = {
   tree: (sourceId: string): string => `tree:${sourceId}`,
   /** README de una unidad ya parseado para get_unit (TTL corto). */
   unit: (unidad: string): string => `unit:${unidad}`,
+  /**
+   * Lista de fuentes autodescubiertas (list_sources). Es el único punto con
+   * red del listado: se cachea para no repetir llamadas a la API de GitHub.
+   */
+  sources: "sources:all",
 };
 
 // TTL en segundos (mínimo que admite KV: 60).
 export const ttls = {
   fileInfo: 600,
   raw: 60 * 60 * 24 * 30,
+  /**
+   * Lista de fuentes descubiertas. Corto para que una unidad publicada o
+   * borrada tarde como mucho este rato en reflejarse, y para que el coste de
+   * la API de GitHub (cuota anónima limitada) siga siendo bajísimo.
+   */
+  sources: 600,
 };
 
 /** Lectura de caché tolerante a fallos: si KV falla, se va a la verdad. */

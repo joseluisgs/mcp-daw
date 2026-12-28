@@ -1,6 +1,7 @@
 import { beforeEach, afterEach, describe, expect, test, vi } from "vitest";
 import { env } from "cloudflare:workers";
 import { readFile } from "../src/services/read";
+import { sembrarFuentes } from "./fixtures";
 
 // Se mockea globalThis.fetch (el método recomendado por el plugin actual):
 // los tests no tocan la red de verdad y se puede contar cuántas veces se usa
@@ -12,6 +13,9 @@ import { readFile } from "../src/services/read";
 beforeEach(async () => {
   const list = await env.CACHE.list();
   await Promise.all(list.keys.map((k) => env.CACHE.delete(k.name)));
+  // El source_id se valida contra las fuentes descubiertas: se siembra la
+  // lista para no depender de la red.
+  await sembrarFuentes();
 });
 
 const FILE_INFO = {

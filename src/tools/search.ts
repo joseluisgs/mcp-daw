@@ -22,7 +22,14 @@ export function registerSearch(server: McpServer): void {
         unit: z
           .string()
           .optional()
-          .describe('Acota a una unidad, por ejemplo "UD03". Imprescindible si no quieres material de unidades superiores'),
+          .describe(
+            'Acota a una unidad: "dwes-UD03" (calificada) o "UD03" si el módulo es único. ' +
+              "Si es ambigua, el servidor te pedirá el calificador",
+          ),
+        module: z
+          .string()
+          .optional()
+          .describe('Módulo ("dwes", "prog", "eds") si pasas la unidad sin calificar'),
         kind: z
           .enum(["guide", "notes", "slides", "project"])
           .optional()
@@ -37,8 +44,8 @@ export function registerSearch(server: McpServer): void {
       }),
       annotations: { readOnlyHint: true, idempotentHint: true },
     },
-    async ({ query, unit, kind, limit }) => {
-      const result = await search({ query, unit, kind, limit });
+    async ({ query, unit, module, kind, limit }) => {
+      const result = await search({ query, unit, module, kind, limit });
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
         ...(result.ok ? {} : { isError: true }),

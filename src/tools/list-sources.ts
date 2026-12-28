@@ -1,27 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
-import { ACADEMIC_YEAR, SOURCES, type SourceKind, type Source } from "../sources";
+import { listSources, type ListSourcesParams } from "../services/discovery";
 
 // Filtrado de fuentes. Los filtros son de comodidad para el agente (que no se
-// ahogue con 13 entradas), no de seguridad: la lista blanca sigue siendo SOURCES.
-export interface ListSourcesParams {
-  course?: string;
-  kind?: SourceKind;
-}
-
-export interface ListSourcesResult {
-  academicYear: string;
-  sources: Source[];
-}
-
-export function listSources(params: ListSourcesParams = {}): ListSourcesResult {
-  const sources = SOURCES.filter(
-    (source) =>
-      (params.course === undefined || source.course === params.course) &&
-      (params.kind === undefined || source.kind === params.kind),
-  );
-  return { academicYear: ACADEMIC_YEAR, sources };
-}
+// ahogue con toda la lista), no de seguridad: la lista blanca son los patrones
+// de fuentes.json y lo que de ahí se descubre.
+export type { ListSourcesParams };
 
 export function registerListSources(server: McpServer): void {
   server.registerTool(
@@ -51,7 +35,7 @@ export function registerListSources(server: McpServer): void {
       annotations: { readOnlyHint: true, idempotentHint: true },
     },
     async ({ course, kind }) => {
-      const result = listSources({ course, kind });
+      const result = await listSources({ course, kind });
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };

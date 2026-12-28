@@ -7,7 +7,8 @@
 //    con un fichero imposible).
 //  - La caché (KV) no se toca aquí: el contenido viejo se auto-invalida por
 //    SHA; solo se tiran las claves de README/árbol cuando procede (paso 6).
-import { SOURCES, type Source } from "../sources";
+import { listSources } from "./discovery";
+import type { Source } from "../sources";
 import { d1, type DocInput, type TreeEntry } from "../infra/d1";
 import {
   fetchRawFile,
@@ -34,8 +35,12 @@ export interface ReindexResult {
 
 /** Reindexa UN repo (el que toque según el cursor rotatorio) y devuelve el resultado. */
 export async function reindexOne(): Promise<ReindexResult | null> {
+  // La lista de fuentes es la descubierta: el cursor rota sobre lo que
+  // existe hoy, no sobre un inventario fijo.
+  const { sources } = await listSources();
+  if (sources.length === 0) return null;
   const cursor = Number((await d1.getMeta(META_CURSOR)) ?? "0");
-  const source = SOURCES[cursor % SOURCES.length];
+  const source = sources[cursor % sources.length];
 
   let resultado: ReindexResult;
   try {
@@ -56,7 +61,7 @@ export async function reindexOne(): Promise<ReindexResult | null> {
   // repo en la siguiente pasada; si no hubo progreso, para no atascarse.
   const repetir = resultado.pendientes > 0 && resultado.procesados > 0;
   if (!repetir) {
-    await d1.setMeta(META_CURSOR, String((cursor + 1) % SOURCES.length));
+    await d1.setMeta(META_CURSOR, String((cursor + 1) % sources.length));
   }
   await d1.setMeta(META_ULTIMO, new Date().toISOString());
   return resultado;

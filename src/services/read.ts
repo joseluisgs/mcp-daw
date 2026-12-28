@@ -1,6 +1,6 @@
 // Servicio de lectura: cache-aside puro (ver arquitectura §4.3).
 // Orden: caché de metadatos → caché de contenido por SHA → GitHub.
-import { SOURCES } from "../sources";
+import { findSource } from "./discovery";
 import {
   cacheGetJson,
   cacheGetText,
@@ -47,7 +47,7 @@ function isBinary(path: string): boolean {
 }
 
 export async function readFile(params: ReadParams): Promise<ReadResult> {
-  const source = SOURCES.find((s) => s.id === params.sourceId);
+  const source = await findSource(params.sourceId);
   if (!source) {
     return {
       ok: false,

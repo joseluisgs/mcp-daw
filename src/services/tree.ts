@@ -1,6 +1,7 @@
 // Servicio de árbol de documentos: qué ficheros tiene una fuente y de qué
 // tipo son. Sirve para que el agente NO invente rutas (el fallo número uno).
-import { SOURCES, type Source } from "../sources";
+import { type Source } from "../sources";
+import { findSource } from "./discovery";
 import { d1 } from "../infra/d1";
 import {
   cacheGetJson,
@@ -21,12 +22,10 @@ export type TreeResult =
   | { ok: true; source: { id: string; repo: string; name: string }; tree: TreeItem[] }
   | { ok: false; error: string };
 
-export function findSource(id: string): Source | undefined {
-  return SOURCES.find((s) => s.id === id);
-}
-
 export async function listDocuments(sourceId: string): Promise<TreeResult> {
-  const source = findSource(sourceId);
+  // La lista de fuentes es la descubierta (autodescubrimiento), no una
+  // escrita a mano: un source_id inventado no pasa de aquí.
+  const source = await findSource(sourceId);
   if (!source) {
     return {
       ok: false,

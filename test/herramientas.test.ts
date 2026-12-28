@@ -6,6 +6,7 @@ import { getUnit, parseReadme } from "../src/services/unit";
 import { listDocuments } from "../src/services/tree";
 import { listUpdates } from "../src/services/updates";
 import { asegurarEsquema } from "./asegurar-esquema";
+import { sembrarFuentes } from "./fixtures";
 
 beforeAll(asegurarEsquema);
 
@@ -35,6 +36,9 @@ describe("tokenize", () => {
 
 describe("search", () => {
   beforeEach(async () => {
+    // Las unidades se validan contra las fuentes descubiertas: se siembra la
+    // lista para no depender de la red.
+    await sembrarFuentes();
     await d1.deleteDocs("profe/busqueda");
     await d1.replaceDocs("profe/busqueda", "ud03.md", [
       {
@@ -57,7 +61,7 @@ describe("search", () => {
   });
 
   test("encuentra por concepto y devuelve cita completa", async () => {
-    const res = await search({ query: "validación de formularios", unit: "UD03" });
+    const res = await search({ query: "validación de formularios", unit: "dwes-UD03" });
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     expect(res.results.length).toBeGreaterThan(0);
@@ -68,21 +72,34 @@ describe("search", () => {
   });
 
   test("el filtro unit se aplica en el servidor (nada de unidades de más)", async () => {
-    const soloUd03 = await search({ query: "validacion pedidos", unit: "UD03" });
+    const soloUd03 = await search({ query: "validacion pedidos", unit: "dwes-UD03" });
     expect(soloUd03.ok).toBe(true);
     if (!soloUd03.ok) return;
     expect(soloUd03.results.every((r) => r.path === "ud03.md")).toBe(true);
 
     // Unidad servida por un proyecto con lista de unidades (UD02,UD04).
-    const ud04 = await search({ query: "pedidos", unit: "UD04" });
+    const ud04 = await search({ query: "pedidos", unit: "dwes-UD04" });
     expect(ud04.ok).toBe(true);
     if (!ud04.ok) return;
     expect(ud04.results.some((r) => r.path === "proyecto.cs")).toBe(true);
 
-    const ud05 = await search({ query: "pedidos", unit: "UD05" });
+    const ud05 = await search({ query: "pedidos", unit: "dwes-UD05" });
     expect(ud05.ok).toBe(true);
     if (!ud05.ok) return;
     expect(ud05.results).toHaveLength(0);
+  });
+
+  test("una unidad ambigua sin módulo es error, no la primera que caiga", async () => {
+    // UD03 existe en DWES, PROG y EDS: servir "la primera" traería material
+    // de otro curso (decisión C del profesor).
+    const res = await search({ query: "validacion", unit: "UD03" });
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error).toContain("dwes-UD03");
+
+    // Con módulo explícito sí que se resuelve.
+    const conModulo = await search({ query: "validacion", unit: "UD03", module: "dwes" });
+    expect(conModulo.ok).toBe(true);
   });
 
   test("el filtro kind distingue apuntes de proyectos", async () => {
@@ -101,6 +118,12 @@ describe("search", () => {
 });
 
 describe("get_unit", () => {
+  // Las unidades se comprueban contra las fuentes descubiertas: se siembra
+  // la lista para que get_unit no dependa de la red para validar.
+  beforeEach(async () => {
+    await sembrarFuentes();
+  });
+
   const README = `# Desarrollo de páginas web dinámicas en .NET
 
 ## Contenido
@@ -168,6 +191,28 @@ Codificado con corazón por el profesor.
     expect(p.outcomes[1].criteria).toHaveLength(1);
   });
 
+  test("parseReadme acepta RA con espacio entre código y número", () => {
+    // En tus README el formato varía incluso dentro del mismo módulo:
+    // PROG-01 usa "- RA1:" y PROG-04 "- RA 2:". Ambos son el mismo RA.
+    const p = parseReadme(`## Resultados de Aprendizaje y Criterios de Evaluación
+
+- RA 2: Escribe y prueba programas sencillos con POO.
+
+  - CCEE:
+
+    - a) Se han identificado los fundamentos de la POO.
+
+- RA6: Escribe programas que manipulan información.
+`);
+    expect(p.outcomes).toHaveLength(2);
+    expect(p.outcomes[0].code).toBe("RA2");
+    expect(p.outcomes[0].text).toBe("Escribe y prueba programas sencillos con POO.");
+    expect(p.outcomes[0].criteria).toEqual([
+      { letter: "a", text: "Se han identificado los fundamentos de la POO." },
+    ]);
+    expect(p.outcomes[1].code).toBe("RA6");
+  });
+
   test("get_unit devuelve el README parseado y se cachea", async () => {
     const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = String(input);
@@ -176,22 +221,33 @@ Codificado con corazón por el profesor.
       throw new Error(`URL no soportada: ${url}`);
     });
 
-    const primera = await getUnit("ud03");
+    const primera = await getUnit("dwes-ud03");
     expect(primera.ok).toBe(true);
     if (!primera.ok) return;
-    expect(primera.unidad.unit).toBe("UD03");
+    expect(primera.unidad.unit).toBe("dwes-UD03");
+    expect(primera.unidad.module).toBe("dwes");
     expect(primera.unidad.projects[0].name).toContain("Proyecto integrador");
     const llamadas = spy.mock.calls.length;
 
     // Segunda llamada: sale de la caché, sin tocar la red.
-    const segunda = await getUnit("UD03");
+    const segunda = await getUnit("dwes-UD03");
     expect(segunda.ok).toBe(true);
     expect(spy.mock.calls.length).toBe(llamadas);
   });
 
+  test("unidad ambigua sin módulo pide el calificador (decisión C)", async () => {
+    const spy = vi.spyOn(globalThis, "fetch");
+    const res = await getUnit("UD03");
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error).toContain("dwes-UD03");
+    // Ni siquiera se llega a pedir el README: se rechaza antes de la red.
+    expect(spy).not.toHaveBeenCalled();
+  });
+
   test("unidad inexistente avisa y no toca la red", async () => {
     const spy = vi.spyOn(globalThis, "fetch");
-    const res = await getUnit("UD99");
+    const res = await getUnit("dwes-UD99");
     expect(res.ok).toBe(false);
     if (res.ok) return;
     expect(res.error).toContain("list_sources");
@@ -200,6 +256,11 @@ Codificado con corazón por el profesor.
 });
 
 describe("list_documents", () => {
+  beforeEach(async () => {
+    // El source_id se valida contra las fuentes descubiertas.
+    await sembrarFuentes();
+  });
+
   test("devuelve archivos con tipo y carpetas derivadas", async () => {
     // Se siembra el árbol de una fuente REAL (dwes-00) para que el test no
     // dependa ni del estado del e2e ni de la red.

@@ -17,12 +17,19 @@ export function registerGetUnit(server: McpServer): void {
       inputSchema: z.object({
         unit: z
           .string()
-          .describe('Unidad, por ejemplo "UD03" (también acepta "ud03")'),
+          .describe(
+            'Unidad: "dwes-UD03" (calificada) o "UD03" solo si el módulo ' +
+              "es único. Si es ambigua, el servidor te pedirá el calificador",
+          ),
+        module: z
+          .string()
+          .optional()
+          .describe('Módulo ("dwes", "prog", "eds") si pasas la unidad sin calificar'),
       }),
       annotations: { readOnlyHint: true, idempotentHint: true },
     },
-    async ({ unit }) => {
-      const result = await getUnit(unit);
+    async ({ unit, module }) => {
+      const result = await getUnit(unit, module);
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
         ...(result.ok ? {} : { isError: true }),

@@ -3,10 +3,13 @@
 // tokenizado (acentos, mayúsculas), el ranking (bm25) y los fragmentos
 // (snippet) — no reinventamos lo que ya viene de serie.
 import { d1 } from "../infra/d1";
+import { resolveUnit } from "../domain/units";
 
 export interface SearchParams {
   query: string;
   unit?: string;
+  /** Módulo ("dwes"…) si la unidad se pasa sin calificar. */
+  module?: string;
   kind?: string;
   limit?: number;
 }
@@ -69,9 +72,21 @@ export async function search(params: SearchParams): Promise<SearchResponse> {
     SEARCH_MAX_LIMIT,
   );
 
+  // El filtro de unidad se resuelve contra las fuentes descubiertas: una
+  // unidad ambigua sin módulo es error explícito (regla C), nunca un
+  // "la primera que caiga" que traería material de otro curso.
+  let unidad: string | undefined;
+  let alcance: string | undefined;
+  if (params.unit) {
+    const resuelta = await resolveUnit(params.unit, params.module);
+    if (!resuelta.ok) return { ok: false, error: resuelta.error };
+    unidad = resuelta.unit;
+    alcance = resuelta.qualified;
+  }
+
   const hits = await d1.search({
     terminos,
-    unidad: params.unit,
+    unidad,
     tipo: params.kind,
     limit,
   });
@@ -80,7 +95,7 @@ export async function search(params: SearchParams): Promise<SearchResponse> {
     ok: true,
     query: params.query,
     scope: {
-      ...(params.unit ? { unit: params.unit } : {}),
+      ...(alcance ? { unit: alcance } : {}),
       ...(params.kind ? { kind: params.kind } : {}),
     },
     results: hits.map((h) => ({
