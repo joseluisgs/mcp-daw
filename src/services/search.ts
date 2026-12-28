@@ -4,6 +4,8 @@
 // (snippet) — no reinventamos lo que ya viene de serie.
 import { d1 } from "../infra/d1";
 import { resolveUnit } from "../domain/units";
+import { listSources } from "./discovery";
+import type { Source } from "../sources";
 
 export interface SearchParams {
   query: string;
@@ -15,6 +17,12 @@ export interface SearchParams {
 }
 
 export interface SearchResult {
+  /**
+   * Id de la fuente (lo que pide `read`): sin esto, el agente tendría que
+   * cruzar repo → id con list_sources a mano, que es el fallo más probable.
+   * Omitido si el repo ya no corresponde a ninguna fuente descubierta.
+   */
+  source_id?: string;
   repo: string;
   path: string;
   kind: string;
@@ -24,7 +32,14 @@ export interface SearchResult {
 }
 
 export type SearchResponse =
-  | { ok: true; query: string; scope: Record<string, string>; results: SearchResult[] }
+  | {
+      ok: true;
+      query: string;
+      scope: Record<string, string>;
+      results: SearchResult[];
+      /** Solo si el índice está vacío: evita el "no hay material" falso. */
+      warning?: string;
+    }
   | { ok: false; error: string };
 
 export const SEARCH_MAX_LIMIT = 20;
@@ -91,6 +106,34 @@ export async function search(params: SearchParams): Promise<SearchResponse> {
     limit,
   });
 
+  // Aviso de índice vacío: sin el primer reindexado, "0 resultados" haría
+  // que el agente dijera "no hay material", que es falso — read y
+  // list_documents siguen leyendo en directo desde GitHub.
+  let warning: string | undefined;
+  if (hits.length === 0 && (await d1.indiceVacio())) {
+    warning =
+      "El índice de búsqueda todavía no se ha construido: esto NO significa " +
+      "que no haya material. Usa list_documents y read, que leen en directo " +
+      "desde GitHub.";
+  }
+
+  // repo → fuentes descubiertas. Puede haber más de una con el mismo repo
+  // (las transparencias de todos los módulos viven en el mismo repo de
+  // Slidev), así que se guardan todas y se desambigua por carpeta.
+  const { sources } = await listSources();
+  const porRepo = new Map<string, Source[]>();
+  for (const s of sources) {
+    const lista = porRepo.get(s.repo);
+    if (lista) lista.push(s);
+    else porRepo.set(s.repo, [s]);
+  }
+  const sourceIdDe = (repo: string, path: string): string | undefined => {
+    const candidatas = porRepo.get(repo);
+    if (!candidatas || candidatas.length === 0) return undefined;
+    if (candidatas.length === 1) return candidatas[0].id;
+    return candidatas.find((s) => s.path && path.startsWith(`${s.path}/`))?.id;
+  };
+
   return {
     ok: true,
     query: params.query,
@@ -98,13 +141,18 @@ export async function search(params: SearchParams): Promise<SearchResponse> {
       ...(alcance ? { unit: alcance } : {}),
       ...(params.kind ? { kind: params.kind } : {}),
     },
-    results: hits.map((h) => ({
-      repo: h.repo,
-      path: h.path,
-      kind: h.tipo,
-      title: h.titulo,
-      snippet: h.fragmento,
-      url: `https://github.com/${h.repo}/blob/HEAD/${h.path}`,
-    })),
+    ...(warning ? { warning } : {}),
+    results: hits.map((h) => {
+      const sourceId = sourceIdDe(h.repo, h.path);
+      return {
+        ...(sourceId ? { source_id: sourceId } : {}),
+        repo: h.repo,
+        path: h.path,
+        kind: h.tipo,
+        title: h.titulo,
+        snippet: h.fragmento,
+        url: `https://github.com/${h.repo}/blob/HEAD/${h.path}`,
+      };
+    }),
   };
 }

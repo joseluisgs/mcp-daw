@@ -226,6 +226,17 @@ export const d1 = {
     return res.results ?? [];
   },
 
+  /**
+   * ¿Está el índice vacío? Lo usa `search` para avisar: mientras no haya
+   * primer reindexado, "0 resultados" no significa "no hay material".
+   */
+  async indiceVacio(): Promise<boolean> {
+    const fila = await db()
+      .prepare("SELECT COUNT(*) AS n FROM docs")
+      .first<{ n: number }>();
+    return (fila?.n ?? 0) === 0;
+  },
+
   // --- novedades ----------------------------------------------------------
 
   async recordUpdate(

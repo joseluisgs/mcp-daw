@@ -116,6 +116,48 @@ describe("search", () => {
     if (res.ok) return;
     expect(res.error).toContain("validación");
   });
+
+  test("cada resultado lleva source_id para pasar directo a read", async () => {
+    // Documentos bajo un repo que SÍ es fuente descubierta (dwes-03).
+    const repo = "joseluisgs/DesarrolloWebEntornosServidor-03-2026-2027";
+    await d1.deleteDocs(repo);
+    await d1.replaceDocs(repo, "apuntes/validacion.md", [
+      {
+        unidad: "UD03",
+        tipo: "notes",
+        titulo: "Validación",
+        seq: 0,
+        texto: "El servidor valida el formulario en el lado del servidor",
+      },
+    ]);
+
+    const res = await search({ query: "validacion formulario" });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+
+    const hit = res.results.find((r) => r.repo === repo);
+    expect(hit?.source_id).toBe("dwes-03");
+
+    // Un repo que no es fuente no lleva id inventado.
+    const ajeno = res.results.find((r) => r.repo === "profe/busqueda");
+    expect(ajeno?.source_id).toBeUndefined();
+
+    await d1.deleteDocs(repo);
+  });
+
+  test("índice vacío avisa en vez de devolver 'no hay material'", async () => {
+    // Se vacía todo lo indexado en este archivo: es el estado real tras el
+    // despliegue y antes del primer reindexado.
+    await d1.deleteDocs("profe/busqueda");
+    await d1.deleteDocs("joseluisgs/DesarrolloWebEntornosServidor-03-2026-2027");
+
+    const res = await search({ query: "validacion formularios" });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.results).toHaveLength(0);
+    expect(res.warning).toContain("list_documents");
+    expect(res.warning).toContain("NO significa");
+  });
 });
 
 describe("get_unit", () => {

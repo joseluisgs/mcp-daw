@@ -12,9 +12,11 @@ export function registerSearch(server: McpServer): void {
       description:
         "Busca dentro del material de clase (apuntes, presentaciones, " +
         "documentación y código de los proyectos) y devuelve los fragmentos " +
-        "encontrados con su repo, ruta y URL. Úsala para localizar DÓNDE está " +
-        "explicado o implementado algo antes de proponer código. Acota con " +
-        "unit a la unidad que se está dando; después, lee el fichero con read.",
+        "encontrados con su source_id, repo, ruta y URL. Úsala para localizar " +
+        "DÓNDE está explicado o implementado algo antes de proponer código. " +
+        "Acota con unit a la unidad que se está dando; después, pasa el " +
+        "source_id de cada resultado tal cual a read. Si el índice aún no se " +
+        "ha construido, el resultado avisa en vez de devolver cero a cero.",
       inputSchema: z.object({
         query: z
           .string()
