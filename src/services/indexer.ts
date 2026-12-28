@@ -32,6 +32,12 @@ export interface ReindexResult {
   procesados: number;
   pendientes: number;
   borrados: number;
+  /**
+   * Presente cuando el repo falló (límite diario de D1, GitHub caído…).
+   * El cron lo ignora y sigue girando; el endpoint lo devuelve como error
+   * para que el bucle de CI no confunda un fallo con «pasada limpia».
+   */
+  fallo?: string;
 }
 
 /**
@@ -80,13 +86,16 @@ export async function reindexOne(): Promise<ReindexResult | null> {
   try {
     resultado = await reindexRepo(source);
   } catch (error) {
-    // Un repo que falla (rate limit, borrado, privado) no debe tumbar el
-    // resto del ciclo: se avanza y se probará en la siguiente pasada.
+    // Un repo que falla (límite diario de D1, rate limit, borrado, privado)
+    // no debe tumbar el resto del ciclo: se avanza y se probará en la
+    // siguiente pasada. El fallo viaja en el resultado para que quien lo
+    // consuma (el endpoint) pueda distinguirlo de un repo sin cambios.
     resultado = {
       repo: source.repo,
       procesados: 0,
       pendientes: 0,
       borrados: 0,
+      fallo: String(error instanceof Error ? error.message : error),
     };
     console.error(`reindex fallido en ${source.repo}:`, String(error));
   }
@@ -94,10 +103,17 @@ export async function reindexOne(): Promise<ReindexResult | null> {
   // Si quedaron ficheros pendientes y hubo progreso, se repite con el mismo
   // repo en la siguiente pasada; si no hubo progreso, para no atascarse.
   const repetir = resultado.pendientes > 0 && resultado.procesados > 0;
-  if (!repetir) {
-    await d1.setMeta(META_CURSOR, String((cursor + 1) % sources.length));
+  // Las marcas se guardan con su propio try: con el límite diario de D1
+  // agotado, un fallo aquí no debe convertir la respuesta en un 500 con
+  // página HTML — el resultado ya lleva su `fallo` si el repo falló.
+  try {
+    if (!repetir) {
+      await d1.setMeta(META_CURSOR, String((cursor + 1) % sources.length));
+    }
+    await d1.setMeta(META_ULTIMO, new Date().toISOString());
+  } catch (error) {
+    console.error("no se pudieron guardar las marcas del reindexado:", String(error));
   }
-  await d1.setMeta(META_ULTIMO, new Date().toISOString());
 
   // Una línea por pasada: en los logs de Cloudflare es la única forma de
   // saber qué está haciendo el cron (y aquí, de saber cuándo termina un
@@ -304,10 +320,28 @@ export async function atenderPeticionReindex(
     return json({ ok: false, error: "No autorizado." }, 401);
   }
 
-  const { sources } = await listSources();
-  const resultado = await reindexOne();
-  if (!resultado) {
-    return json({ ok: false, error: "No hay fuentes que reindexar." }, 500);
+  // Todo el cuerpo va en try/catch: la respuesta DEBE ser siempre JSON.
+  // Una excepción sin capturar se convertía en la página HTML de error de
+  // Cloudflare y el bucle de CI no podía distinguirla de un problema suyo.
+  try {
+    const { sources } = await listSources();
+    const resultado = await reindexOne();
+    if (!resultado) {
+      return json({ ok: false, error: "No hay fuentes que reindexar." }, 500);
+    }
+    // Un repo falló (p. ej. límite diario de D1): se devuelve como error
+    // para que el bucle reintente y, si persiste, falle a la vista de todos
+    // en vez de dar por buena una ronda incompleta.
+    if (resultado.fallo) {
+      return json(
+        { ok: false, error: `Reindexado fallido en ${resultado.repo}: ${resultado.fallo}` },
+        500,
+      );
+    }
+    return json({ ok: true, ...resultado, fuentes: sources.length }, 200);
+  } catch (error) {
+    const mensaje = error instanceof Error ? error.message : String(error);
+    console.error("POST /reindex falló:", mensaje);
+    return json({ ok: false, error: mensaje }, 500);
   }
-  return json({ ok: true, ...resultado, fuentes: sources.length }, 200);
 }
