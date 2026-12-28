@@ -10,6 +10,7 @@
 ## 📑 Tabla de Contenidos
 
 - [mcp-daw 🎓](#mcp-daw-)
+  - [📑 Tabla de Contenidos](#-tabla-de-contenidos)
   - [🎯 Descripción](#-descripción)
   - [🧠 ¿Qué es MCP?](#-qué-es-mcp)
   - [📂 Qué hay dentro](#-qué-hay-dentro)
@@ -70,7 +71,7 @@ Material del **Técnico Superior en Desarrollo de Aplicaciones Web (DAW)**, curs
 | Herramienta | Estado | Para qué sirve |
 | ----------- | ------ | -------------- |
 | `list_sources` | ✅ disponible | Lista el material disponible: guía, unidades, presentaciones y proyectos |
-| `get_unit` | ✅ disponible | Resumen de una unidad desde el README del profesor: contenidos, proyectos recomendados, vídeos y **resultados de aprendizaje con sus criterios** |
+| `get_unit` | ✅ disponible | Resumen de una unidad desde el README del profesor: contenidos, proyectos recomendados, vídeos y resultados de aprendizaje con sus criterios |
 | `list_documents` | ✅ disponible | Muestra los ficheros reales de una fuente (apuntes, soluciones, prácticas) sin inventarse rutas |
 | `search` | ✅ disponible | Busca dentro de los apuntes, presentaciones y código de una unidad |
 | `read` | ✅ disponible | Trae el contenido literal de un apunte, transparencia o código, con su URL para citarlo |
