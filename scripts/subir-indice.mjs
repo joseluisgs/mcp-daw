@@ -234,9 +234,6 @@ function valoresDe(insert) {
   return vals;
 }
 
-const quitarId = (insert) =>
-  insert.replace(/INSERT INTO "(\w+)" \("id",/, 'INSERT OR IGNORE INTO "$1" (');
-
 // --- subida del hueco -------------------------------------------------------
 function subirHueco() {
   console.log("\n== Subida del hueco (solo lo que falta) ==");
@@ -290,18 +287,31 @@ function subirConFiltro(tabla, claves, transformar) {
   console.log(`\n-- ${tabla}: ${esperado === null ? "tabla completa" : `${esperado} filas que faltan`}`);
 
   const set = claves === null ? null : new Set(claves);
+  const encontradas = new Set();
   const sentencias = [];
   for (const insert of partirSentencias(exportar(tabla))) {
     const vals = valoresDe(insert);
     if (tabla === "trees") {
       const k = `${descomillas(vals[0])}::${descomillas(vals[1])}`;
       if (set && !set.has(k)) continue;
+      encontradas.add(k);
     } else if (tabla === "docs") {
       // columnas: id, repo, path, unidad, tipo, titulo, seq, texto
       const k = `${descomillas(vals[1])}::${descomillas(vals[2])}::${vals[6]}`;
       if (set && !set.has(k)) continue;
+      encontradas.add(k);
     }
     sentencias.push(transformar(insert));
+  }
+
+  // Diagnóstico: claves que faltan en remoto pero no aparecen en el volcado
+  // (si las hay, la verificación final fallaría sin este aviso previo).
+  if (set) {
+    const sinEnviar = [...set].filter((k) => !encontradas.has(k));
+    if (sinEnviar.length) {
+      console.log(`\n⚠ ${tabla}: ${sinEnviar.length} claves faltantes no aparecen en el volcado:`);
+      for (const k of sinEnviar.slice(0, 5)) console.log(`     ${k}`);
+    }
   }
 
   // Lotes por tamaño; cada lote es una petición transaccional.
@@ -323,12 +333,16 @@ function subirConFiltro(tabla, claves, transformar) {
 }
 
 function transformarDocs(insert) {
-  // columnas: id, repo, path, unidad, tipo, titulo, seq, texto
+  // columnas del export: id, repo, path, unidad, tipo, titulo, seq, texto.
+  // El id se DESCARTA entero (columna y valor): el AUTOINCREMENT es ajeno y
+  // mezclar ids locales con remotos rompería las filas existentes.
   const v = valoresDe(insert);
-  const [id, repo, path, , , , seq] = v; // id se descarta a propósito
+  const [, repo, path, , , , seq] = v;
+  const columnas = '"repo","path","unidad","tipo","titulo","seq","texto"';
+  const base = `INSERT OR IGNORE INTO "docs" (${columnas}) VALUES(${v.slice(1).join(",")});`;
   const where = `"repo"=${repo} AND "path"=${path} AND "seq"=${seq}`;
   return (
-    quitarId(insert) +
+    base +
     ` DELETE FROM "docs_fts" WHERE rowid=(SELECT id FROM "docs" WHERE ${where});` +
     ` INSERT INTO "docs_fts" (rowid, texto, titulo) SELECT id, texto, titulo FROM "docs" WHERE ${where};`
   );
