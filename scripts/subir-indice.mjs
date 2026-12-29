@@ -86,7 +86,8 @@ function contar(tabla, remoto) {
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
 // --- diferencia fila por fila ----------------------------------------------
-async function diferencia() {
+// (no es async: todas las consultas son síncronas vía wrangler)
+function diferencia() {
   const localTrees = filas("SELECT repo, path FROM trees", false);
   const remotoTrees = filas("SELECT repo, path FROM trees", true);
   const localDocs = filas("SELECT repo, path, seq FROM docs", false);
