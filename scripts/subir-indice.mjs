@@ -20,7 +20,7 @@
 //     por fila, luego `meta`, y al final verificación local vs remoto + sonda
 //     MCP real. `updates` se omite a propósito (historial de ruido).
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const WRANGLER = join(process.cwd(), "node_modules", "wrangler", "bin", "wrangler.js");
@@ -340,6 +340,7 @@ const descomillas = (s) =>
 function subirLote(nombre, contenido) {
   mkdirSync(DIR, { recursive: true });
   const ruta = join(DIR, nombre);
+  writeFileSync(ruta, contenido, "utf8");
   const r = ejecutar(
     ["wrangler", "d1", "execute", "mcp-daw-index", "--remote", "--file", ruta, "-y"],
     { tolerarError: true },
