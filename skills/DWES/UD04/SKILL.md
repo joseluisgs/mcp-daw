@@ -238,8 +238,8 @@ material de clase:
 
 ## RA de esta unidad
 
-- **RA6** (tal como lo lista el README de la unidad; su enunciado coincide
-  con el de generar páginas web dinámicas de la guía del módulo):
+- **RA8** (enunciado y criterios tal como los lista el README de la unidad;
+  coinciden con el RA8 de la guía del módulo):
 
   - CCEE:
     - a) Se han identificado las diferencias entre la ejecución de código en
