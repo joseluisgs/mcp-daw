@@ -97,6 +97,11 @@ Es la misma dirección para todos: si tu asistente pide una URL, pega esa; si pi
 
 No pide usuario ni contraseña: solo expone material público del profesor.
 
+> 📖 **[Tutorial completo: configurar y usar el MCP](docs/tutorial-mcp.md)**
+> — instrucciones paso a paso para OpenCode, Claude Code, claude.ai,
+> ChatGPT, VS Code, Cursor y Antigravity, cómo verificar la conexión y qué
+> puedes pedirle.
+
 **Paso 2 · Carga la skill de tu unidad**
 
 La skill es el fichero de instrucciones que obliga a la IA a consultar el material antes de proponerte nada. Están en este repositorio, dentro de `skills/<módulo>/<unidad>/SKILL.md` (por ejemplo `skills/DWES/UD03/SKILL.md`): descarga la carpeta de tu unidad, dale el prefijo del módulo (`dwes-UD03`) para que no choque con la de otro módulo, y cárgala según tu asistente.
@@ -110,11 +115,15 @@ La skill es el fichero de instrucciones que obliga a la IA a consultar el materi
 
 - Copia la carpeta dentro de `.opencode/skills/` de tu proyecto (o en `~/.config/opencode/skills/` para todos tus proyectos). OpenCode la detecta sola; si quieres cargarla a mano, escribe en tu mensaje `@` seguido del nombre de la carpeta (por ejemplo `@dwes-UD03`).
 
-**ChatGPT, Copilot, Antigravity y los demás**
+**ChatGPT, Cursor, Antigravity, VS Code y los demás**
 
-- Si tu asistente no tiene skills, abre el `SKILL.md` de tu unidad, copia su contenido y pégalo como instrucciones personalizadas del chat o del proyecto. Hace exactamente lo mismo.
+- Estos asistente también entienden el estándar *Agent Skills*: copia la carpeta en su carpeta de skills (`.cursor/skills/`, `.agents/skills/`, `.github/skills/`…) o súbela como plugin en ZIP (ChatGPT, claude.ai), según el [tutorial de skills](docs/tutorial-skills.md). Si tu asistente no tuviera soporte de skills, abre el `SKILL.md` de tu unidad, copia su contenido y pégalo como instrucciones personalizadas del chat o del proyecto: hace exactamente lo mismo.
 
 > 💡 El nombre de la carpeta es el identificador de la skill: si lo cambias, cambia también la forma de invocarla.
+
+> 📖 **[Tutorial completo: configurar y usar las skills](docs/tutorial-skills.md)**
+> — dónde va la skill en cada asistente, cómo se invoca, cómo funciona sin
+> gastar contexto y cómo verificar que el agente la obedece.
 
 **Paso 3 · Pregunta con normalidad**
 
@@ -135,6 +144,11 @@ Ese orden no es opcional: hasta que no recorra los pasos, la skill no le deja pr
 ## 📖 Documentación técnica
 
 Los apuntes de arquitectura del proyecto —qué hay dentro, cómo funciona cada herramienta, cómo se indexa el material y cuándo se actualiza lo que ve el agente— están en [docs/arquitectura.md](docs/arquitectura.md).
+
+Tutoriales para alumnos:
+
+- **[Configurar y usar el MCP](docs/tutorial-mcp.md)** — paso a paso en cada asistente (OpenCode, Claude Code, claude.ai, ChatGPT, VS Code, Cursor, Antigravity), verificación y solución de problemas.
+- **[Configurar y usar las skills](docs/tutorial-skills.md)** — conseguir la skill de tu unidad, instalarla en cada asistente, invocarla y verificar que el agente sigue el flujo.
 
 ## ⛔ Lo que esta herramienta no hace
 
