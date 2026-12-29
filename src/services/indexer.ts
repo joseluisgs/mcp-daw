@@ -21,8 +21,15 @@ import { extractMarkdown } from "../indexer/extract/markdown";
 import { extractSlidev } from "../indexer/extract/slidev";
 import { extractCode } from "../indexer/extract/code";
 
-/** Ficheros con descarga por pasada (el límite real está en subpeticiones). */
-export const FILES_PER_RUN = 20;
+/**
+ * Ficheros con descarga por pasada. El límite REAL es el de **CPU del plan
+ * gratuito (10 ms por petición)**: con20, los lotes pesados lo superaban
+ * (correo de Cloudflare del 29-12-2026: «100+ veces en24 horas» — la
+ * tormenta de construcción del índice). Con8, una pasada queda holgada.
+ * Si algún día vuelve a apretar, bajar más: las pasadas son baratas (casi
+ * no escriben si nada cambió), lo caro es pasarse del límite.
+ */
+export const FILES_PER_RUN = 8;
 
 const META_CURSOR = "reindex:cursor";
 const META_ULTIMO = "reindex:ultimo";
