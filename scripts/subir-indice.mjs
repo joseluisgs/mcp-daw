@@ -20,8 +20,9 @@
 //     por fila, luego `meta`, y al final verificación local vs remoto + sonda
 //     MCP real. `updates` se omite a propósito (historial de ruido).
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 const WRANGLER = join(process.cwd(), "node_modules", "wrangler", "bin", "wrangler.js");
 const DIR = join(process.cwd(), ".wrangler", "indice");
@@ -90,8 +91,8 @@ const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 function diferencia() {
   const localTrees = filas("SELECT repo, path FROM trees", false);
   const remotoTrees = filas("SELECT repo, path FROM trees", true);
-  const localDocs = filas("SELECT repo, path, seq FROM docs", false);
-  const remotoDocs = filas("SELECT repo, path, seq FROM docs", true);
+  const localDocs = filas("SELECT repo, path, seq, LENGTH(texto) AS lon FROM docs", false);
+  const remotoDocs = filas("SELECT repo, path, seq, LENGTH(texto) AS lon FROM docs", true);
   // Docs en remoto cuyo rowid no tiene postings en el FTS → rotos, a reparar.
   const rotos = filas(
     "SELECT d.repo, d.path, d.seq FROM docs d " +
@@ -103,17 +104,24 @@ function diferencia() {
   const claveD = (r) => `${r.repo}::${r.path}::${r.seq}`;
   const setLT = new Set(localTrees.map(claveT));
   const setRT = new Set(remotoTrees.map(claveT));
-  const setLD = new Set(localDocs.map(claveD));
   const setRD = new Set(remotoDocs.map(claveD));
   const setRotos = new Set(rotos.map(claveD));
+  // Longitud del texto en cada base: detecta contenido DESFAZADO además de
+  // ausente (un fichero editado entre construcciones tiene la misma clave
+  // pero otro tamaño — subir solo lo ausente lo dejaría viejo para siempre).
+  const lonLocal = new Map(localDocs.map((r) => [claveD(r), r.lon]));
+  const lonRemoto = new Map(remotoDocs.map((r) => [claveD(r), r.lon]));
 
   const faltanTrees = [...setLT].filter((k) => !setRT.has(k));
   const sobranTrees = [...setRT].filter((k) => !setLT.has(k));
   const faltanDocs = [
-    ...[...setLD].filter((k) => !setRD.has(k)),
-    ...[...setRotos].filter((k) => setLD.has(k)), // existen pero sin FTS
+    ...[...lonLocal.keys()].filter((k) => !setRD.has(k)), // ausentes
+    ...[...lonLocal.keys()].filter(
+      (k) => setRD.has(k) && lonRemoto.get(k) !== lonLocal.get(k),
+    ), // presentes pero con otro contenido
+    ...[...setRotos].filter((k) => lonLocal.has(k)), // sin postings FTS
   ];
-  const sobranDocs = [...setRD].filter((k) => !setLD.has(k));
+  const sobranDocs = [...setRD].filter((k) => !lonLocal.has(k));
 
   // Palabras aproximadas (para estimar el coste del FTS por fila que falta).
   const palabras = (remoto) =>
@@ -169,84 +177,71 @@ if (process.argv.includes("--estado")) {
   process.exit(0);
 }
 
-// --- export y transformación de sentencias ----------------------------------
-function exportar(tabla) {
-  mkdirSync(DIR, { recursive: true });
-  const ruta = join(DIR, `${tabla}.sql`);
-  ejecutar([
-    "wrangler", "d1", "export", "mcp-daw-index", "--local", "--no-schema",
-    "--table", tabla, "--output", ruta, "-y",
-  ]);
-  return readFileSync(ruta, "utf8");
-}
+// --- lectura directa del SQLite local ---------------------------------------
+// Por qué NO el export de wrangler: su volcado es DESTRUCTIVO con los "\n"
+// literales (barra+n escritos a mano en el material, p. ej. en mermaid): los
+// convierte en saltos de línea reales al importar y las filas nunca cuadran
+// (incidente del 2026-12-29: 28 filas corrompidas, 161 bytes, cazadas por la
+// verificación). Leer el .sqlite local y generar el SQL nosotros es sin
+// pérdidas: en SQL, dentro de comillas, la barra no significa nada.
 
-/** Sentencias de un INSERT de export, respetando cadenas ('' escapadas). */
-function partirSentencias(sql) {
-  const out = [];
-  let actual = "";
-  let enCadena = false;
-  for (let i = 0; i < sql.length; i++) {
-    const c = sql[i];
-    actual += c;
-    if (c === "'") {
-      if (enCadena && sql[i + 1] === "'") {
-        actual += sql[i + 1];
-        i++;
-        continue;
-      }
-      enCadena = !enCadena;
-    } else if (c === ";" && !enCadena) {
-      out.push(actual);
-      actual = "";
+function sqliteLocal() {
+  const dir = join(
+    process.cwd(), ".wrangler", "state", "v3", "d1",
+    "miniflare-D1DatabaseObject",
+  );
+  const candidatos = readdirSync(dir)
+    .filter((f) => f.endsWith(".sqlite") && !f.startsWith("metadata"))
+    .map((f) => ({ ruta: join(dir, f), mtime: statSync(join(dir, f)).mtimeMs }))
+    .sort((a, b) => b.mtime - a.mtime); // el activo es el que más se ha escrito
+  for (const c of candidatos) {
+    try {
+      const db = new DatabaseSync(c.ruta, { readOnly: true });
+      db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name='docs'").get();
+      return db;
+    } catch {
+      /* no es el activo o está en uso: siguiente candidato */
     }
   }
-  if (actual.trim()) out.push(actual);
-  return out.map((s) => s.trim()).filter((s) => s.startsWith("INSERT"));
+  throw new Error("no se encontró el SQLite local de D1");
 }
 
-/** Valores de un INSERT, como literales SQL ya citados (NULL y números tal cual). */
-function valoresDe(insert) {
-  const inicio = insert.indexOf("VALUES(");
-  const cuerpo = insert.slice(inicio + 7, insert.lastIndexOf(")"));
-  const vals = [];
-  let actual = "";
-  let enCadena = false;
-  for (let i = 0; i < cuerpo.length; i++) {
-    const c = cuerpo[i];
-    if (c === "'") {
-      actual += c;
-      if (enCadena && cuerpo[i + 1] === "'") {
-        actual += cuerpo[i + 1];
-        i++;
-        continue;
-      }
-      enCadena = !enCadena;
-      continue;
-    }
-    if (c === "," && !enCadena) {
-      vals.push(actual.trim());
-      actual = "";
-      continue;
-    }
-    actual += c;
+function leerFilas(tabla) {
+  const db = sqliteLocal();
+  try {
+    return db.prepare(`SELECT * FROM ${tabla}`).all().map((r) => ({ ...r }));
+  } finally {
+    db.close();
   }
-  if (actual.trim()) vals.push(actual.trim());
-  return vals;
 }
+
+/** Literal SQL sin pérdidas: solo se escapan comillas; el resto byte a byte. */
+const lit = (v) =>
+  v === null || v === undefined
+    ? "NULL"
+    : typeof v === "number"
+      ? String(v)
+      : `'${String(v).replace(/'/g, "''")}'`;
+
+const claveDe = (tabla, f) =>
+  tabla === "trees"
+    ? `${f.repo}::${f.path}`
+    : tabla === "docs"
+      ? `${f.repo}::${f.path}::${f.seq}`
+      : `${f.clave}`;
 
 // --- subida del hueco -------------------------------------------------------
 function subirHueco() {
   console.log("\n== Subida del hueco (solo lo que falta) ==");
 
   // 1) trees: primero, por el motor incremental.
-  const d1 = diferencia();
-  subirConFiltro("trees", d1.faltanTrees, (insert) =>
-    insert.replace('INSERT INTO "trees"', 'INSERT OR REPLACE INTO "trees"'),
+  subirConFiltro("trees", diferencia().faltanTrees, (f) =>
+    `INSERT OR REPLACE INTO "trees" ("repo","path","sha","kind","actualizado") VALUES(${lit(f.repo)},${lit(f.path)},${lit(f.sha)},${lit(f.kind)},${lit(f.actualizado)});`,
   );
 
-  // 2) docs + FTS pareado por fila (idempotente: OR IGNORE + delete/insert).
-  const d2 = diferencia();
-  subirConFiltro("docs", d2.faltanDocs, transformarDocs);
+  // 2) docs + FTS pareado por fila (idempotente: borra postings viejos,
+  //    REPLACE de la fila con el contenido REAL de local y reinserta postings).
+  subirConFiltro("docs", diferencia().faltanDocs, sentenciasDocs);
 
   // 3) sobrantes (filas que ya no existen en local): purga puntual.
   const d3 = diferencia();
@@ -271,45 +266,55 @@ function subirHueco() {
   }
 
   // 4) meta (2 filas, barato).
-  subirConFiltro("meta", null, (s) => s.replace('INSERT INTO "meta"', 'INSERT OR REPLACE INTO "meta"'));
+  subirConFiltro("meta", null, (f) =>
+    `INSERT OR REPLACE INTO "meta" ("clave","valor") VALUES(${lit(f.clave)},${lit(f.valor)});`,
+  );
+}
+
+/** Las3 sentencias idempotentes para una fila de docs, con su contenido REAL. */
+function sentenciasDocs(f) {
+  const where = `"repo"=${lit(f.repo)} AND "path"=${lit(f.path)} AND "seq"=${f.seq}`;
+  const columnas = '"repo","path","unidad","tipo","titulo","seq","texto"';
+  const valores = [f.repo, f.path, f.unidad, f.tipo, f.titulo, f.seq, f.texto]
+    .map(lit)
+    .join(",");
+  return (
+    `DELETE FROM "docs_fts" WHERE rowid=(SELECT id FROM "docs" WHERE ${where}); ` +
+    `INSERT OR REPLACE INTO "docs" (${columnas}) VALUES(${valores}); ` +
+    `INSERT INTO "docs_fts" (rowid, texto, titulo) SELECT id, texto, titulo FROM "docs" WHERE ${where};`
+  );
 }
 
 /**
- * Exporta la tabla, filtra SOLO las claves que faltan y sube por lotes.
- * `claves === null` → sube la tabla entera (meta).
+ * Sube SOLO las filas cuya clave está en `claves` (o la tabla entera si
+ * `claves === null`), generadas directamente desde el SQLite local.
  */
-function subirConFiltro(tabla, claves, transformar) {
-  const esperado = claves === null ? null : claves.length;
-  if (esperado === 0) {
+function subirConFiltro(tabla, claves, construir) {
+  const set = claves === null ? null : new Set(claves);
+  if (set && set.size === 0) {
     console.log(`✅ ${tabla}: no falta nada.`);
     return;
   }
-  console.log(`\n-- ${tabla}: ${esperado === null ? "tabla completa" : `${esperado} filas que faltan`}`);
+  console.log(`\n-- ${tabla}: ${set ? `${set.size} filas que faltan` : "tabla completa"}`);
 
-  const set = claves === null ? null : new Set(claves);
   const encontradas = new Set();
   const sentencias = [];
-  for (const insert of partirSentencias(exportar(tabla))) {
-    const vals = valoresDe(insert);
-    if (tabla === "trees") {
-      const k = `${descomillas(vals[0])}::${descomillas(vals[1])}`;
-      if (set && !set.has(k)) continue;
-      encontradas.add(k);
-    } else if (tabla === "docs") {
-      // columnas: id, repo, path, unidad, tipo, titulo, seq, texto
-      const k = `${descomillas(vals[1])}::${descomillas(vals[2])}::${vals[6]}`;
-      if (set && !set.has(k)) continue;
+  for (const fila of leerFilas(tabla)) {
+    const k = claveDe(tabla, fila);
+    if (set) {
+      if (!set.has(k)) continue;
       encontradas.add(k);
     }
-    sentencias.push(transformar(insert));
+    sentencias.push(construir(fila));
   }
 
-  // Diagnóstico: claves que faltan en remoto pero no aparecen en el volcado
-  // (si las hay, la verificación final fallaría sin este aviso previo).
+  // Diagnóstico: claves que la diferencia marcó como faltantes pero no están
+  // en local (imposible salvo carrera) — sin esto, la verificación final
+  // fallaría sin explicación.
   if (set) {
     const sinEnviar = [...set].filter((k) => !encontradas.has(k));
     if (sinEnviar.length) {
-      console.log(`\n⚠ ${tabla}: ${sinEnviar.length} claves faltantes no aparecen en el volcado:`);
+      console.log(`\n⚠ ${tabla}: ${sinEnviar.length} claves que no están en local:`);
       for (const k of sinEnviar.slice(0, 5)) console.log(`     ${k}`);
     }
   }
@@ -331,25 +336,6 @@ function subirConFiltro(tabla, claves, transformar) {
   if (lote.length) subirLote(`${tabla}-${++n}.sql`, lote.join("\n"));
   console.log(`\n✅ ${tabla}: subida terminada (${sentencias.length} sentencias).`);
 }
-
-function transformarDocs(insert) {
-  // columnas del export: id, repo, path, unidad, tipo, titulo, seq, texto.
-  // El id se DESCARTA entero (columna y valor): el AUTOINCREMENT es ajeno y
-  // mezclar ids locales con remotos rompería las filas existentes.
-  const v = valoresDe(insert);
-  const [, repo, path, , , , seq] = v;
-  const columnas = '"repo","path","unidad","tipo","titulo","seq","texto"';
-  const base = `INSERT OR IGNORE INTO "docs" (${columnas}) VALUES(${v.slice(1).join(",")});`;
-  const where = `"repo"=${repo} AND "path"=${path} AND "seq"=${seq}`;
-  return (
-    base +
-    ` DELETE FROM "docs_fts" WHERE rowid=(SELECT id FROM "docs" WHERE ${where});` +
-    ` INSERT INTO "docs_fts" (rowid, texto, titulo) SELECT id, texto, titulo FROM "docs" WHERE ${where};`
-  );
-}
-
-const descomillas = (s) =>
-  s.startsWith("'") ? s.slice(1, -1).replace(/''/g, "'") : s;
 
 function subirLote(nombre, contenido) {
   mkdirSync(DIR, { recursive: true });
