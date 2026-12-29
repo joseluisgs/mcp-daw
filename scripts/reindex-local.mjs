@@ -51,13 +51,20 @@ function puertoLibre(puerto) {
 }
 
 function matarArbol(pid) {
+  // spawnSync, no spawn: con spawn asíncrono y exit() inmediato, taskkill
+  // ni siquiera llega a lanzarse y wrangler queda huérfano (bug reproducido
+  // el 2026-12-29: cuatro procesos vivos tras una ejecución "limpia").
   if (process.platform === "win32") {
-    spawn("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore" });
+    spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore" });
   } else {
     try {
       process.kill(-pid, "SIGKILL");
     } catch {
-      process.kill(pid, "SIGKILL");
+      try {
+        process.kill(pid, "SIGKILL");
+      } catch {
+        /* ya no está */
+      }
     }
   }
 }
