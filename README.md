@@ -1,6 +1,6 @@
 # mcp-daw 🎓
 
-[![MCP](https://img.shields.io/badge/MCP-2026--07--28-8A2BE2)](https://modelcontextprotocol.io/)
+[![MCP](https://img.shields.io/badge/MCP-Curso:2026--2027-8A2BE2)](https://modelcontextprotocol.io/)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020)](https://workers.cloudflare.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6)](https://www.typescriptlang.org/)
 [![FP · DAW](https://img.shields.io/badge/FP-T%C3%A9cnico%20Superior%20DAW-00758F)](https://github.com/joseluisgs)

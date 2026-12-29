@@ -745,12 +745,30 @@ fuentes: es lo que el bucle de GitHub Actions usa para saber cuándo ha terminad
 Ninguno de los tres depende de que nadie se acuerde: si el cron falla, el auto
 lo cubre; si hay que forzarlo, está el endpoint o el disparo manual de Actions.
 
+**Dos precisiones importantes:**
+
+- **El cursor rota sobre TODAS las fuentes descubiertas** — guías, unidades,
+  transparencias (el repo de Slidev entero, con sus carpetas por módulo) y
+  proyectos — no solo sobre los repos de unidades.
+- **Un commit en un repositorio de material no dispara nada por sí mismo**
+  (los disparores viven en este repo, no en los de clase). Lo que lo recoge es
+  el ciclo: el cron le da un turno a cada fuente cada hora, y Actions
+  garantiza la pasada completa una vez al día. Es decir, un apunte o una
+  transparencia corregida aparece como máximo al día siguiente; si se quiere
+  más inmediato, las opciones son subir la frecuencia de Actions o un
+  `repository_dispatch` desde los repos de material (decisión del profesor).
+
 ### 7.2 Mecanismo: comparar, no reconstruir
+
+**SHA = huella del contenido de un fichero**: GitHub la calcula a partir del
+contenido, así que cambia solo si cambia el texto (da igual renombrar: si no
+se toca nada, la huella no se mueve).
 
 Para cada repo se comparan los SHA de los ficheros con los guardados. Solo se
 baja lo que cambió. Un reindexado tranquilo es **una llamada a la API por repo**
 más las descargas de lo cambiado; por eso aguanta el límite de CPU del plan
-gratuito (y por eso se hace repo a repo, nunca todo de golpe).
+gratuito (y por eso se hace repo a repo, nunca todo de golpe). En régimen
+normal —nadie ha tocado nada— una pasada **no escribe ni una fila**.
 
 ```mermaid
 sequenceDiagram
