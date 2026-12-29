@@ -160,9 +160,9 @@ robusto) y Resumen.
 ### Puntos de atención
 
 - **Rutas no publicadas**: `.gitignore` excluye `multimedia/`, `doc/`,
-  `ejemplos/`, `evaluacion/` (si existiera), `*.pptx` y los ficheros de
-  agentes: no los cites como accesibles por MCP. Sí son accesibles los
-  apuntes `.md`, `README.md`, `practicas/`, `ejercicios/`, `images/` y
+  `ejemplos/`, `ejercicios/`, `evaluacion/` (si existiera), `*.pptx` y los
+  ficheros de agentes: no los cites como accesibles por MCP. Sí son
+  accesibles los apuntes `.md`, `README.md`, `practicas/`, `images/` y
   `presentaciones/`.
 - Las prácticas 05 y 06 se apoyan en trabajo previo de la UD04 (DAWBank y un
   ejemplo de repositorio de alumnado) que vive en `ejemplos/`, **no

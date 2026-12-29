@@ -167,12 +167,12 @@ describe("reindexRepo", () => {
     instalarRed({ arbol: { tree: muchos }, ficheros });
 
     const res = await reindexRepo(FUENTE);
-    expect(res.procesados).toBe(20); // presupuesto
-    expect(res.pendientes).toBe(10);
+    expect(res.procesados).toBe(8); // presupuesto por CPU, no por subpeticiones
+    expect(res.pendientes).toBe(22);
 
     const segunda = await reindexRepo(FUENTE);
-    expect(segunda.procesados).toBe(10); // termina lo que quedó
-    expect(segunda.pendientes).toBe(0);
+    expect(segunda.procesados).toBe(8); // sigue en su presupuesto
+    expect(segunda.pendientes).toBe(14);
   });
 
   test("las transparencias se guardan calificadas con la carpeta de su módulo", async () => {

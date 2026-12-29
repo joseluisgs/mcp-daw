@@ -19,6 +19,7 @@ dist/
 # Documentos internos: se quedan en local y NO se suben a GitHub
 AGENTS.md
 docs/memoria.md
+docs/incoherencias.md
 docs/skills.md
 docs/radiografia-dwes.md
 docs/radiografia-prog.md

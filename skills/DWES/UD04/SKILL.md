@@ -238,8 +238,8 @@ material de clase:
 
 ## RA de esta unidad
 
-- **RA6** (tal como lo lista el README de la unidad; su enunciado coincide
-  con el de generar páginas web dinámicas de la guía del módulo):
+- **RA8** (enunciado y criterios tal como los lista el README de la unidad;
+  coinciden con el RA8 de la guía del módulo):
 
   - CCEE:
     - a) Se han identificado las diferencias entre la ejecución de código en
@@ -257,8 +257,8 @@ material de clase:
     - g) Se han aplicado estas tecnologías y frameworks en la programación de
       aplicaciones web.
 
-- **RA9**: Desarrolla aplicaciones web híbridas analizando y reutilizando
-  código y servicios de terceros.
+- **RA9**: Desarrolla aplicaciones web híbridas seleccionando y utilizando
+  tecnologías, frameworks servidor y repositorios heterogéneos de información.
 
   - CCEE:
     - c) Se ha diseñado y programado una aplicación híbrida que recupere y
