@@ -20,10 +20,11 @@
 //     por fila, luego `meta`, y al final verificación local vs remoto + sonda
 //     MCP real. `updates` se omite a propósito (historial de ruido).
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const WRANGLER = join(process.cwd(), "node_modules", "wrangler", "bin", "wrangler.js");
+const DIR = join(process.cwd(), ".wrangler", "indice");
 const UMBRAL = 1_500_000; // tamaño máximo por lote
 
 // --- utilidades -------------------------------------------------------------
@@ -169,7 +170,8 @@ if (process.argv.includes("--estado")) {
 
 // --- export y transformación de sentencias ----------------------------------
 function exportar(tabla) {
-  const ruta = join(process.cwd(), ".wrangler", "indice", `${tabla}.sql`);
+  mkdirSync(DIR, { recursive: true });
+  const ruta = join(DIR, `${tabla}.sql`);
   ejecutar([
     "wrangler", "d1", "export", "mcp-daw-index", "--local", "--no-schema",
     "--table", tabla, "--output", ruta, "-y",
@@ -335,7 +337,8 @@ const descomillas = (s) =>
   s.startsWith("'") ? s.slice(1, -1).replace(/''/g, "'") : s;
 
 function subirLote(nombre, contenido) {
-  const ruta = join(process.cwd(), ".wrangler", "indice", nombre);
+  mkdirSync(DIR, { recursive: true });
+  const ruta = join(DIR, nombre);
   const r = ejecutar(
     ["wrangler", "d1", "execute", "mcp-daw-index", "--remote", "--file", ruta, "-y"],
     { tolerarError: true },
