@@ -37,8 +37,6 @@ Esta herramienta arregla eso poniendo a la IA delante de **nuestro material** y 
 
 ## 🖼️ Infografía
 
-De un vistazo: los asistentes compatibles, el flujo obligatorio, los atajos y el compromiso de honestidad. Está también en el anuncio del aula virtual.
-
 ![La IA del curso: MCP + skills — los cuatro asistentes compatibles (OpenCode, ChatGPT, Antigravity y Claude), el flujo obligatorio paso a paso, los tres atajos de consulta (get_practice, get_project, get_assessment) y el compromiso de honestidad: buscar en tus apuntes, citar el fichero de origen y no inventar](images/infografia.webp)
 
 [Descargar en PNG (alta resolución)](images/infografia.png)
