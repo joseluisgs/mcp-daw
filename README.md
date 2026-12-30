@@ -158,6 +158,7 @@ Tutoriales para alumnos:
 - **[Configurar y usar el MCP](docs/tutorial-mcp.md)** — paso a paso en cada asistente (OpenCode, Claude Code, claude.ai, ChatGPT, VS Code, Cursor, Antigravity), verificación y solución de problemas.
 - **[Configurar y usar las skills](docs/tutorial-skills.md)** — conseguir la skill de tu unidad, instalarla en cada asistente, invocarla y verificar que el agente sigue el flujo.
 - **[Ejemplos de uso](docs/tutorial-ejemplos.md)** — veinte preguntas reales agrupadas por intención (codificar, repasar, trabajar con tu proyecto, preparar la evaluación y comprobar la honestidad de la IA), con la cadena de herramientas MCP que recorre cada una.
+- **[Uso honesto y citación](docs/uso-honesto.md)** — cómo citar el material del MCP en tus entregas (formato funcional) y modelo de declaración del uso de la IA.
 
 ## ⛔ Lo que esta herramienta no hace
 

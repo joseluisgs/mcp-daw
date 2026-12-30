@@ -36,6 +36,26 @@ skills/
 └── …
 ```
 
+**Atajo en un comando** (OpenCode y Antigravity, que van en local): el repo
+trae un instalador que hace los tres pasos de abajo de golpe —descarga,
+renombra la carpeta y corrige el `name:` del frontmatter—, que son justo
+los que rompen la carga si se hacen a mano:
+
+```powershell
+# Si tienes el repo clonado:
+node scripts/instalar-skill.mjs dwes-UD03 --destino .opencode/skills
+
+# Sin clonar nada (PowerShell): descarga el script y ejecútalo:
+irm https://raw.githubusercontent.com/joseluisgs/mcp-daw/main/scripts/instalar-skill.mjs -OutFile instalar-skill.mjs
+node instalar-skill.mjs dwes-UD03 --destino .opencode/skills
+```
+
+Cambia `dwes-UD03` por tu unidad y ajusta el destino a tu asistente (tabla
+del paso 2): `.opencode/skills` (OpenCode), `.agents/skills` (Antigravity),
+`.claude/skills` (Claude Code); sin `--destino` la instala en el directorio
+actual. Para **ChatGPT y claude.ai** (nube) no hay instalador: siguen los
+pasos manuales de abajo (ZIP).
+
 1. Descarga la carpeta de tu unidad (por ejemplo `skills/DWES/UD03/`) con
    **Code → Download ZIP** o `git clone` del repositorio.
 2. **Renombra la carpeta** con el prefijo del módulo en minúsculas y guion:

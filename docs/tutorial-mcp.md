@@ -214,6 +214,18 @@ Otra prueba rápida:
 Aquí debe encadenar `search` → `read` y devolver un fragmento literal con su
 URL de origen.
 
+Y si has instalado la [skill de tu unidad](tutorial-skills.md), la prueba de
+que **se carga** (si no, el asistente se salta pasos sin que te des cuenta):
+
+> *"Carga la skill dwes-UD03 y, siguiendo su flujo, dime qué prácticas
+> publica la UD03 de DWES."*
+
+Debes ver la skill **invocada** en la conversación y después la llamada
+`get_practice` antes de responder. Si no la carga sola, invócala a mano:
+`@dwes-UD03` en **OpenCode** y **ChatGPT**, `/dwes-UD03` en **Antigravity**,
+o elige la skill de la lista en **claude.ai**. Que no la cargue sola es lo
+normal en algunos asistentes, no un fallo tuyo.
+
 ## Qué se puede hacer (y cómo)
 
 Una vez conectado, el asistente dispone de estas herramientas (las mismas
