@@ -151,8 +151,8 @@ no opiniones.
 
 ### 3.2 · «Evalúa si la arquitectura de mi proyecto es la correcta»
 
-**🔧 Por dentro**: `get_unit` (los proyectos recomendados de la unidad) +
-apuntes de arquitectura → compara con la estructura de **tu** solución.
+**🔧 Por dentro**: `get_project("…")` (README y esqueleto real del proyecto
+de referencia de tu unidad) → compara con la estructura de **tu** solución.
 
 **✅ Obtienes**: una evaluación contra el modelo de clase: capas, separación
 presentación/negocio/datos, dónde van validadores y configuración — con
@@ -178,21 +178,104 @@ espera, aserciones) y el mismo montaje que usan las soluciones.
 
 ---
 
-## 4 · Preparar la evaluación
+## 4 · Corregir y entender tu código
 
-### 4.1 · «¿Qué RA y CCEE estoy aplicando en este proyecto?»
+> 💡 Para estos, ten **tu proyecto o tu práctica abiertos** en el asistente:
+> el MCP trae el enunciado, el criterio y la solución de clase; tu fichero
+> aporta el trabajo a corregir.
 
-**🔧 Por dentro**: `list_outcomes(unit=…)` → los resultados de aprendizaje
-y criterios **literales** de tu profesor → los contrasta con el código de tu
+### 4.1 · «Enséñame la práctica 3 de la UD03, tal como está publicada»
+
+**🔧 Por dentro**: `get_practice(unit=…, practice="3")` → devuelve el
+enunciado **entero** con su URL de cita, más el listado de prácticas de la
+unidad y las carpetas de soluciones. Sin necesidad de `list_documents` ni
+`search`.
+
+**✅ Obtienes**: el enunciado literal del profesor (con el título y el
+formato reales de la práctica), listo para leerlo o para compararlo con lo
+que has hecho.
+
+### 4.2 · «Explícame el proyecto de clase de esta unidad»
+
+**🔧 Por dentro**: `get_project("tiendadawweb")` → README completo del
+proyecto (arquitectura, stack, tests) + esqueleto real del repo (carpetas,
+soluciones `.sln`, proyectos `.csproj`, documentación).
+
+**✅ Obtienes**: cómo está montado el proyecto de referencia de un vistazo —
+capas, proyectos y dónde mirar — sin que el asistente tenga que recorrer el
+repo a trozos. Si el nombre no es único, te da los encajes en vez de
+elegir uno a ciegas.
+
+### 4.3 · «Corrige mi práctica: ¿cumple el enunciado?»
+
+**🔧 Por dentro**: `get_practice(unit=…, practice="…")` (el enunciado
+literal) → `get_assessment(unit=…)` (entregables y soluciones de
+referencia) → el asistente lee **tu** fichero → compara criterio por
+criterio.
+
+**✅ Obtienes**: una corrección contra el enunciado real de la unidad:
+*cumples A y B, en C te falta X, y la solución oficial de clase hace Y
+distinto* — con el fichero de referencia citado, no con opiniones.
+
+### 4.4 · «Evalúa mi proyecto contra los RA y CCEE»
+
+**🔧 Por dentro**: `get_assessment(unit=…)` → RA y CCEE **literales** del
+profesor + prácticas entregables + carpetas de soluciones + apuntes y
+proyectos de clase → el asistente contrasta ese kit con **tu** código.
+
+**✅ Obtienes**: un veredicto criterio por criterio (*«RA3, criterio b):
+cumple; criterio d): te falta…»*), citando el texto oficial y el fichero
+donde sale. El servidor no ve tu código: lo lee el asistente y el criterio
+lo pone el MCP.
+
+### 4.5 · «Explícame este fragmento de mi código»
+
+**🔧 Por dentro**: pega el fragmento (o deja abierto el fichero) → el
+asistente lo lee y lo contrasta con el material (`search`/`read` del apunte
+donde se vio) para explicarlo **con la terminología de clase**.
+
+**✅ Obtienes**: la explicación del porqué de cada línea, anclada a lo visto
+en clase — no un tour genérico de la sintaxis.
+
+### 4.6 · «Para esta práctica, ¿mejor Razor o Blazor?»
+
+**🔧 Por dentro**: `get_unit(unit=…)` (qué proyectos y prácticas tocan) +
+`get_practice` (qué pide el enunciado) → el asistente compara las dos
+opciones **según lo visto en tu unidad** y el enunciado concreto.
+
+**✅ Obtienes**: una recomendación acotada a tu curso: qué opción encaja
+con el enunciado, qué se vio en clase y qué no — en vez de una opinión
+general de internet.
+
+### 4.7 · «Pasa esta práctica de C# a Java»
+
+**🔧 Por dentro**: `get_practice` (el enunciado literal) + `read` de las
+soluciones de clase (la lógica real) → traduce manteniendo la estructura y
+los patrones vistos.
+
+**✅ Obtienes**: el mismo ejercicio con el patrón de clase (capas,
+validaciones, nombres) trasladado — sabiendo además qué parte del enunciado
+es de .NET y qué parte es transversal.
+
+---
+
+## 5 · Preparar la evaluación
+
+### 5.1 · «¿Qué RA y CCEE estoy aplicando en este proyecto?»
+
+**🔧 Por dentro**: `get_assessment(unit=…)` (o `list_outcomes(unit=…)` si
+solo quieres los criterios) → los resultados de aprendizaje y criterios
+**literales** de tu profesor → los contrasta con el código de tu
 proyecto.
 
 **✅ Obtienes**: un mapa *«tu proyecto cumple el RA3, criterios a), b) y e);
 el criterio f) te falta»* — con el texto oficial delante, sin interpretarlo.
 
-### 4.2 · «Hazme un simulacro de examen con 50 preguntas tipo test y 10 preguntas cortas»
+### 5.2 · «Hazme un simulacro de examen con 50 preguntas tipo test y 10 preguntas cortas»
 
-**🔧 Por dentro**: `list_documents` → localiza el formato real del test de
-clase → `search`/`read` de los apuntes de la unidad → redacta el simulacro.
+**🔧 Por dentro**: `get_practice(unit=…, practice="test")` (el formato real
+del test de clase) o `list_documents` → `search`/`read` de los apuntes de
+la unidad → redacta el simulacro.
 
 **✅ Obtienes**: un examen **con el formato y el estilo de los de clase**
 (misma estructura de preguntas, mismo nivel), cubriendo el temario dado —
@@ -200,12 +283,12 @@ nada de preguntas de temas que aún no se hayan visto.
 
 ---
 
-## 5 · El test de la honestidad
+## 6 · El test de la honestidad
 
 Estos dos existen a propósito: son la prueba de que la IA **no se inventa
 cosas**.
 
-### 5.1 · «Dime cómo hemos visto en clase las ventajas de Mongo sobre una base de datos SQL»
+### 6.1 · «Dime cómo hemos visto en clase las ventajas de Mongo sobre una base de datos SQL»
 
 **🔧 Por dentro**: `search("Mongo")` en todo el material publicado.
 
@@ -218,7 +301,7 @@ cosas**.
 Una IA sin el MCP te habría respondido una ficha preciosa de MongoDB… de un
 curso que no es el tuyo.
 
-### 5.2 · «Ventajas de GraphQL respecto a REST y ejemplos de diseño»
+### 6.2 · «Ventajas de GraphQL respecto a REST y ejemplos de diseño»
 
 **🔧 Por dentro**: `search("GraphQL")` → mismo mecanismo.
 

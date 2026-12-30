@@ -4,7 +4,8 @@ description: >
   Úsala cuando el alumno trabaje la UD03 del módulo DWES, «Desarrollo de
   páginas web dinámicas en .NET», en el Técnico Superior en Desarrollo de
   Aplicaciones Web. Obliga a consultar el servidor MCP mcp-daw (list_sources →
-  get_unit → list_outcomes → list_documents → search → read) antes de proponer
+  get_unit → list_outcomes → list_documents → search → read, con atajos
+  get_practice, get_project y kit de evaluación get_assessment) antes de proponer
   código y a no inventar reglas fuera del material del profesor. Resume la
   radiografía de la unidad: temario, prácticas, patrones, librerías, forma de
   testear y proyecto asociado.
@@ -31,6 +32,15 @@ creas que hay.
 7. SOLO AHORA proponer código        → y según lo leído, no de memoria
 ```
 
+**Atajos** — cuando lo pedido sale de una sola llamada, usa en vez de los
+pasos 4-6 (el resto del flujo sigue en pie):
+
+- El alumno pide **una práctica, un test o el formato de los tests** →
+  `get_practice(unit="dwes-UD03", practice="…")`: enunciado literal con su
+  URL, listado de prácticas y carpetas de soluciones.
+- El alumno pide **el proyecto integrador** → `get_project("…")`: README
+  completo y esqueleto real del repo (ambiguo → te da los encajes).
+
 ## Reglas duras
 
 - **Solo material de ESTA unidad** (`unit="dwes-UD03"` en `search`): nada de
@@ -42,6 +52,24 @@ creas que hay.
 - **Proyectos**: solo los que aparezcan en el README de la unidad
   (`get_unit.projects`). No propongas otros.
 - Si necesitas una herramienta que no existe, no la simules: di qué falta.
+
+## Flujo de evaluación de mi proyecto
+
+Cuando el alumno pida **evaluar, corregir o comparar** su trabajo (proyecto
+o práctica), este es el flujo — sin saltarte ninguno:
+
+```
+1. get_assessment(unit="dwes-UD03")  → RA y CCEE LITERALES + entregables + soluciones + apuntes
+2. Leer el código del alumno         → con tus herramientas de ficheros (está en local)
+3. Comparar criterio por criterio    → cada CCEE con el texto oficial delante
+4. Veredicto con citas               → «cumples a) y b); falta d)» + fichero de referencia
+```
+
+El servidor no ve el código del alumno (es sin estado y solo lee material
+público): `get_assessment` trae el **criterio**; el código lo lees tú. El
+veredicto va CCEE por CCEE, citando el fichero de donde sale el criterio y
+la solución de clase con la que comparas. Nunca evalúes con criterios
+propios ni de memoria.
 
 ## Radiografía de la unidad
 

@@ -68,6 +68,9 @@ De cada módulo se expone **todo lo que haya publicado**: la guía (índice, res
 | `get_unit` | ✅ disponible | Resumen de una unidad desde el README del profesor: contenidos, proyectos recomendados, vídeos y resultados de aprendizaje con sus criterios |
 | `get_module` | ✅ disponible | Resumen de un módulo desde su guía: unidades publicadas, resultados de aprendizaje y evaluación |
 | `list_outcomes` | ✅ disponible | Resultados de aprendizaje y criterios de evaluación de una unidad o módulo, tal como los describe el profesor |
+| `get_practice` | ✅ disponible | Enunciado directo de una práctica, test o cuestionario de una unidad, con el listado de prácticas y las carpetas de soluciones |
+| `get_project` | ✅ disponible | Ficha de un proyecto integrador: README completo y esqueleto real del repo (carpetas, soluciones, proyectos y documentación) |
+| `get_assessment` | ✅ disponible | Kit de evaluación de una unidad: RA y CCEE literales, prácticas entregables, soluciones de referencia, apuntes y proyectos de clase |
 | `list_documents` | ✅ disponible | Muestra los ficheros reales de una fuente (apuntes, soluciones, prácticas) sin inventarse rutas |
 | `search` | ✅ disponible | Busca dentro de los apuntes, presentaciones y código de una unidad |
 | `read` | ✅ disponible | Trae el contenido literal de un apunte, transparencia o código, con su URL para citarlo |
