@@ -141,6 +141,11 @@ La IA, siguiendo la skill, hará esto:
 
 Ese orden no es opcional: hasta que no recorra los pasos, la skill no le deja proponer código.
 
+> 📖 **[Tutorial de ejemplos de uso](docs/tutorial-ejemplos.md)** — preguntas
+> reales que puedes copiar y pegar («haz un formulario como los de clase»,
+> «evalúa mi arquitectura», «¿qué RA y CCEE estoy aplicando?», simulacros de
+> examen…), con lo que hace por dentro y lo que vas a obtener.
+
 ## 📖 Documentación técnica
 
 Los apuntes de arquitectura del proyecto —qué hay dentro, cómo funciona cada herramienta, cómo se indexa el material y cuándo se actualiza lo que ve el agente— están en [docs/arquitectura.md](docs/arquitectura.md).
@@ -149,6 +154,7 @@ Tutoriales para alumnos:
 
 - **[Configurar y usar el MCP](docs/tutorial-mcp.md)** — paso a paso en cada asistente (OpenCode, Claude Code, claude.ai, ChatGPT, VS Code, Cursor, Antigravity), verificación y solución de problemas.
 - **[Configurar y usar las skills](docs/tutorial-skills.md)** — conseguir la skill de tu unidad, instalarla en cada asistente, invocarla y verificar que el agente sigue el flujo.
+- **[Ejemplos de uso](docs/tutorial-ejemplos.md)** — veinte preguntas reales agrupadas por intención (codificar, repasar, trabajar con tu proyecto, preparar la evaluación y comprobar la honestidad de la IA), con la cadena de herramientas MCP que recorre cada una.
 
 ## ⛔ Lo que esta herramienta no hace
 
