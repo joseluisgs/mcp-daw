@@ -48,6 +48,23 @@ opencode mcp add mcp-daw --global --url https://mcp-daw.joseluisgs.workers.dev/m
   quieres en el proyecto actual.
 - Comprueba que se ha registrado con `opencode mcp list`.
 
+Si prefieres editarlo a mano, es la misma configuración que escribe el
+comando, en `opencode.json` de la raíz del proyecto (o en
+`~/.config/opencode/opencode.json` para todos tus proyectos):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "mcp-daw": {
+        "type": "remote",
+        "url": "https://mcp-daw.joseluisgs.workers.dev/mcp"
+      }
+    }
+  }
+}
+```
+
 OpenCode recarga la configuración al guardar; no hace falta reiniciar. Si
 algún día te pide iniciar sesión (OAuth), escribe `/mcps` en el chat,
 selecciona el servidor y entra — este servidor no necesita autenticación, así
