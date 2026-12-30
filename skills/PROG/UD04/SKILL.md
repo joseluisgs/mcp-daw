@@ -183,7 +183,7 @@ Resumen.
 - **Rutas no publicadas**: `.gitignore` excluye `multimedia/`, `doc/`,
   `ejemplos/`, `evaluacion/`, `*.pptx` y los ficheros de agentes: no los
   cites como accesibles por MCP (los ejemplos de clase y los exámenes con
-  entregas de alumnos están ahí). Sí son accesibles los apuntes `.md`,
+  entregas del alumnado están ahí). Sí son accesibles los apuntes `.md`,
   `README.md`, `practicas/`, `soluciones/`, `images/` y `presentaciones/`.
 - Convenciones que el material marca como obligatorias: propiedades en lugar
   de campos públicos, validación temprana (fail-fast), comentarios del
