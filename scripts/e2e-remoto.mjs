@@ -1,4 +1,4 @@
-// Prueba E2E completa contra el servidor MCP: las8 herramientas por el
+// Prueba E2E completa contra el servidor MCP: las 11 herramientas por el
 // protocolo real (JSON-RPC sobre HTTP), tal como lo usaría el agente.
 //   node scripts/e2e-remoto.mjs            → producción (por defecto)
 //   node scripts/e2e-remoto.mjs <url>      → otro servidor (p. ej. http://127.0.0.1:8787)
@@ -171,4 +171,35 @@ const novedades = await llamada(14, "list_updates", { days: 7 });
 console.log(
   `✅ list_updates(7) → ok=${novedades?.ok} · ${novedades?.updates?.length ?? 0} novedades` +
     ` (desde ${novedades?.since ?? "?"})`,
+);
+
+// 7) las tres nuevas (salto de 8 a 11): práctica, proyecto y kit de
+// evaluación. Fallan hasta que se despliegue esta versión.
+const practica = await llamada(15, "get_practice", { unit: "dwes-UD03", practice: "1" });
+console.log(
+  `✅ get_practice(dwes-UD03, "1") → ` +
+    (practica?.practice
+      ? `"${practica.practice.title ?? practica.practice.path}" · ${practica.available.length} prácticas`
+      : `sin resolver (${practica?.error ?? `${practica?.matches?.length ?? 0} encajes`})`),
+);
+
+const proyecto = await llamada(16, "get_project", { project: "tiendadawweb" });
+console.log(
+  `✅ get_project(tiendadawweb) → ` +
+    (proyecto?.project
+      ? `${proyecto.project.id} · README ${proyecto.project.readme.totalLines} líneas · ` +
+        `${proyecto.project.structure.solutions.length} soluciones · ` +
+        `${proyecto.project.structure.projects.length} .csproj`
+      : proyecto?.matches?.length
+        ? `${proyecto.matches.length} encajes: ${proyecto.matches.map((m) => m.id).join(", ")}`
+        : `(${proyecto?.error ?? "sin datos"})`),
+);
+
+const kit = await llamada(17, "get_assessment", { unit: "dwes-UD03" });
+console.log(
+  `✅ get_assessment(dwes-UD03) → ${kit?.outcomes?.length ?? 0} RA, ` +
+    `${kit?.deliverables?.practices?.length ?? 0} entregables, ` +
+    `${kit?.reference?.solutions?.length ?? 0} carpetas de solución, ` +
+    `${kit?.reference?.projects?.length ?? 0} proyectos` +
+    (kit?.ok === false ? ` (${kit.error})` : ""),
 );
