@@ -158,7 +158,7 @@ Ese orden no es opcional: hasta que no recorra los pasos, la skill no le deja pr
 
 Los apuntes de arquitectura del proyecto —qué hay dentro, cómo funciona cada herramienta, cómo se indexa el material y cuándo se actualiza lo que ve el agente— están en [docs/arquitectura.md](docs/arquitectura.md).
 
-Tutoriales para alumnado:
+Tutoriales para el alumnado:
 
 - **[Configurar y usar el MCP](docs/tutorial-mcp.md)** — paso a paso en cada asistente (OpenCode, Claude Code, claude.ai, ChatGPT, VS Code, Cursor, Antigravity), verificación y solución de problemas.
 - **[Configurar y usar las skills](docs/tutorial-skills.md)** — conseguir la skill de tu unidad, instalarla en cada asistente, invocarla y verificar que el agente sigue el flujo.
