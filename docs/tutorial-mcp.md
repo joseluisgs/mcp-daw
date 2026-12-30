@@ -16,7 +16,8 @@ Es un servidor remoto accesible por HTTPS, así que sirve igual en la nube
 > herramientas externas (ver [README](../README.md#-qué-es-mcp)). Una vez
 > conectado, tu asistente tendrá acceso a las herramientas de material del
 > curso: `list_sources`, `get_unit`, `get_module`, `list_outcomes`,
-> `list_documents`, `search`, `read` y `list_updates`.
+> `get_practice`, `get_project`, `get_assessment`, `list_documents`,
+> `search`, `read` y `list_updates`.
 
 ## Índice
 
@@ -224,6 +225,9 @@ en todos los asistentes):
 | `get_unit` | Resumen de una unidad desde el README del profesor: contenidos, proyectos recomendados, vídeos y resultados de aprendizaje con sus criterios |
 | `get_module` | Resumen de un módulo desde su guía: unidades publicadas, resultados de aprendizaje y evaluación |
 | `list_outcomes` | Resultados de aprendizaje y criterios de evaluación de una unidad o módulo, tal como los describe el profesor |
+| `get_practice` | Enunciado directo de una práctica, test o cuestionario de una unidad, con el listado de prácticas y las carpetas de soluciones |
+| `get_project` | Ficha de un proyecto integrador: README completo y esqueleto real del repo (carpetas, soluciones, proyectos y documentación) |
+| `get_assessment` | Kit de evaluación de una unidad: RA y CCEE literales, prácticas entregables, soluciones de referencia, apuntes y proyectos de clase |
 | `list_documents` | Muestra los ficheros reales de una fuente (apuntes, soluciones, prácticas) sin inventarse rutas |
 | `search` | Busca dentro de los apuntes, presentaciones y código de una unidad |
 | `read` | Trae el contenido literal de un apunte, transparencia o código, con su URL para citarlo |
@@ -232,8 +236,11 @@ en todos los asistentes):
 Ejemplos de peticiones que funcionan bien:
 
 - *"Enséñame el enunciado de la práctica 02 de Programación UD03, tal como
-  está publicado."* → `list_documents` + `read`.
+  está publicado."* → `get_practice`.
 - *"¿Qué proyectos de referencia se dan en la UD04 de DWES?"* → `get_unit`.
+- *"Explícame el proyecto integrador de esta unidad."* → `get_project`.
+- *"Evalúa mi proyecto contra los criterios de la UD03 de DWES."* →
+  `get_assessment` (y el asistente compara con el código de tu equipo).
 - *"¿Qué he perdido desde la última clase?"* → `list_updates`.
 - *"Resume los criterios de evaluación del módulo de EDS."* →
   `get_module` + `list_outcomes`.

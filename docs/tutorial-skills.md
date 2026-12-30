@@ -16,10 +16,13 @@ que le dice al camarero en qué orden servir**. Es un fichero de instrucciones
 
 1. Consultar el material del curso con las herramientas MCP
    (`list_sources` → `get_unit` → `list_outcomes` → `list_documents` →
-   `search` → `read`).
+   `search` → `read`), acortando con `get_practice`, `get_project` y
+   `get_assessment` cuando la respuesta sale de una sola llamada.
 2. Proponer código **solo después** de haberlo leído, y según lo publicado
    por el profesor.
 3. No inventar reglas ni temas que no estén en el material.
+4. Al evaluar o corregir, traer el criterio con `get_assessment` (RA y CCEE
+   literales) y compararlo con el código local, criterio por criterio.
 
 ## Paso 1 · Consigue la skill de tu unidad
 
