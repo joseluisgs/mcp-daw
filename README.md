@@ -12,6 +12,7 @@
 - [mcp-daw 🎓](#mcp-daw-)
   - [📑 Tabla de Contenidos](#-tabla-de-contenidos)
   - [🎯 Descripción](#-descripción)
+  - [🖼️ Infografía](#-infografía)
   - [🧠 ¿Qué es MCP?](#-qué-es-mcp)
   - [📂 Qué hay dentro](#-qué-hay-dentro)
   - [🛠️ Herramientas](#️-herramientas)
@@ -33,6 +34,14 @@ Esta herramienta arregla eso poniendo a la IA delante de **nuestro material** y 
 - 🚧 **No se salta temas**: solo ve material de la unidad que estáis dando. No te va a proponer código de algo que aún no se ha dado.
 - 🤖 **Funciona con cualquier asistente** que entienda el protocolo MCP: Claude, ChatGPT, OpenCode, Copilot, Antigravity, Cursor…
 - 🧩 **Skill por unidad**: un fichero de instrucciones que le marca el orden a seguir antes de proponerte nada (el profesor publicará cada una con su unidad).
+
+## 🖼️ Infografía
+
+De un vistazo: los asistentes compatibles, el flujo obligatorio, los atajos y el compromiso de honestidad. Está también en el anuncio del aula virtual.
+
+![La IA del curso: MCP + skills — los cuatro asistentes compatibles (OpenCode, ChatGPT, Antigravity y Claude), el flujo obligatorio paso a paso, los tres atajos de consulta (get_practice, get_project, get_assessment) y el compromiso de honestidad: buscar en tus apuntes, citar el fichero de origen y no inventar](images/infografia.webp)
+
+[Descargar en PNG (alta resolución)](images/infografia.png)
 
 ## 🧠 ¿Qué es MCP?
 
