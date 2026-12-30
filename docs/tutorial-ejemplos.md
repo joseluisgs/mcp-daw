@@ -333,6 +333,8 @@ extra**.
   está publicado, no lo cita — mejor eso que inventárselo.
 - **No se inventará reglas**: si algo no está en los apuntes, lo dice
   explícitamente.
+- **No sustituye a entenderlo**: para usarlo con honestidad en tus
+  entregas y citar el material, ver [Uso honesto y citación](uso-honesto.md).
 
 ---
 
