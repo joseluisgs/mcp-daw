@@ -27,6 +27,9 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npx vitest run
+      # Las skills son material del alumno: si una se rompe, que se vea aquí
+      # y no en clase (estructura, frontmatter, llamadas MCP reales).
+      - run: node scripts/validar-skills.mjs
 
   reindexado:
     # Refuerzo: diario, a mano, y en cada push que cambie la configuración
