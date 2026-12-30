@@ -39,8 +39,6 @@ Esta herramienta arregla eso poniendo a la IA delante de **nuestro material** y 
 
 ![La IA del curso: MCP + skills — los cuatro asistentes compatibles (OpenCode, ChatGPT, Antigravity y Claude), el flujo obligatorio paso a paso, los tres atajos de consulta (get_practice, get_project, get_assessment) y el compromiso de honestidad: buscar en tus apuntes, citar el fichero de origen y no inventar](images/infografia.webp)
 
-[Descargar en PNG (alta resolución)](images/infografia.png)
-
 ## 🧠 ¿Qué es MCP?
 
 **MCP (Model Context Protocol)** es un estándar para que las IA conecten con herramientas externas. Es como el conector USB de los cargadores: da igual el móvil que tengas, si es USB entra. Así este servidor sirve igual para cualquier asistente, sin tocar nada.
@@ -160,7 +158,7 @@ Ese orden no es opcional: hasta que no recorra los pasos, la skill no le deja pr
 
 Los apuntes de arquitectura del proyecto —qué hay dentro, cómo funciona cada herramienta, cómo se indexa el material y cuándo se actualiza lo que ve el agente— están en [docs/arquitectura.md](docs/arquitectura.md).
 
-Tutoriales para alumnos:
+Tutoriales para alumnado:
 
 - **[Configurar y usar el MCP](docs/tutorial-mcp.md)** — paso a paso en cada asistente (OpenCode, Claude Code, claude.ai, ChatGPT, VS Code, Cursor, Antigravity), verificación y solución de problemas.
 - **[Configurar y usar las skills](docs/tutorial-skills.md)** — conseguir la skill de tu unidad, instalarla en cada asistente, invocarla y verificar que el agente sigue el flujo.
