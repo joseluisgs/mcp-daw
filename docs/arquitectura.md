@@ -29,7 +29,7 @@ flowchart LR
     A["Asistente de IA<br/>Claude · ChatGPT · OpenCode · Copilot"] -->|"JSON-RPC sobre HTTP<br/>POST /mcp"| B["Worker Cloudflare<br/>src/index.ts"]
     B --> C["createMcpHandler<br/>servidor nuevo por petición"]
     C --> D["src/server.ts<br/>registro de herramientas"]
-    D --> E["src/tools/*<br/>las 8 herramientas"]
+    D --> E["src/tools/*<br/>las 11 herramientas"]
     E --> F[("D1 + FTS5<br/>verdad: índice · árboles · novedades")]
     E --> KVc[("KV<br/>caché con TTL")]
     KVc -.->|"fallo o caducó"| F
@@ -64,6 +64,9 @@ flowchart TD
         B6["search"]
         B7["read"]
         B8["list_updates"]
+        B9["get_practice"]
+        B10["get_project"]
+        B11["get_assessment"]
     end
 
     subgraph L3["Capa 3 · Servicios (lógica de negocio)"]
@@ -75,6 +78,9 @@ flowchart TD
         C6["ReadService<br/>descarga, recorta y cita"]
         C7["UpdateService<br/>novedades"]
         C8["IndexerService<br/>reindexado, purga y auto"]
+        C9["PracticeService<br/>enunciado de prácticas"]
+        C10["ProjectService<br/>ficha de proyectos"]
+        C11["AssessmentService<br/>kit de evaluación"]
     end
 
     subgraph L4["Capa 4 · Motor de indexación"]
@@ -87,6 +93,7 @@ flowchart TD
         E1["Source · TreeEntry · DocInput"]
         E2["resolveUnit: unidades calificadas"]
         E3["parseReadme: contenidos · proyectos · RA"]
+        E4["paths: normalizar texto · carpetas de soluciones"]
     end
 
     subgraph L6["Capa 6 · Infraestructura (adaptadores)"]
@@ -412,10 +419,14 @@ nombre.
 
 ## 6. Las herramientas
 
-Están **cerradas en ocho**: `list_sources`, `get_unit`, `get_module`,
-`list_outcomes`, `list_documents`, `search`, `read` y `list_updates`. No hacen
-más: entre las ocho cubren descubrir, navegar, evaluar (RA), buscar, leer y
-novedades. Añadir otra solo añadiría ruido para el agente.
+Están **cerradas en once**: `list_sources`, `get_unit`, `get_module`,
+`list_outcomes`, `get_practice`, `get_project`, `get_assessment`,
+`list_documents`, `search`, `read` y `list_updates`. No hacen más: entre las
+once cubren descubrir, navegar, evaluar (RA y kit de evaluación), material
+directo (práctica y proyecto), buscar, leer y novedades. El criterio para
+cerrar el conjunto: una herramienta nueva solo entra si **reduce una cadena
+de llamadas** que el agente hacía a mano; una que no ahorre nada solo
+añadiría ruido.
 
 Todas son de **solo lectura** (`readOnlyHint`) y devuelven JSON. Si algo falla,
 devuelven `ok: false` con un error explícito — nunca rellenan con lo que se
@@ -722,6 +733,139 @@ registrando (alta, cambio o borrado de cada fichero) dentro de la ventana pedida
     { "repo": "joseluisgs/…-05-2026-2027", "path": "35-resumen.md", "action": "added" },
     { "repo": "joseluisgs/…-04-2026-2027", "path": "README.md", "action": "modified" }
   ]
+}
+```
+
+---
+
+### 6.9 `get_practice`
+
+**Para qué**: responder de golpe *"ponme la práctica 3"* o *"¿qué formato
+tienen los tests de clase?"*. Antes costaba `list_documents` → `search` →
+`read` solo para localizar el fichero.
+
+**Entrada**
+
+```json
+{ "unit": "dwes-UD03", "practice": "3" }
+```
+
+`practice` es opcional: sin él, solo lista. Acepta número (`"3"` →
+`03-…`), nombre completo o fragmento (`"test"`, `"funkos"`).
+
+**Cómo funciona**: resuelve la unidad (regla C: ambigua sin módulo → error
+que pide el calificador), filtra los `practicas/` de su árbol y sirve el
+enunciado **literal** con su URL de cita. Si el nombre encaja con varios
+ficheros, devuelve `matches` con los encajes en vez de elegir el primero
+que caiga. Si la unidad no tiene prácticas publicadas, lo dice: no inventa.
+
+**Salida** (recortada)
+
+```json
+{
+  "ok": true,
+  "unit": "dwes-UD03",
+  "source_id": "dwes-03",
+  "available": ["practicas/01-test.md", "practicas/03-practica-….md"],
+  "practice": {
+    "path": "practicas/03-practica-….md",
+    "title": "Construcción de la tienda de Funkos",
+    "url": "https://github.com/joseluisgs/…/blob/HEAD/practicas/03-practica-….md",
+    "totalLines": 210,
+    "truncated": false,
+    "nextOffset": null,
+    "content": "# Construcción de la tienda de Funkos\n\n…"
+  },
+  "matches": [],
+  "solutions": ["soluciones/06-ProductosIdentity/"]
+}
+```
+
+---
+
+### 6.10 `get_project`
+
+**Para qué**: *"explícame el proyecto"* o *"compara mi proyecto con el de
+clase"*. Antes costaba `get_unit` → `list_documents` → `search` → `read`
+para recomponer a trozos lo que aquí sale de golpe.
+
+**Entrada**
+
+```json
+{ "project": "tiendadawweb" }
+```
+
+**Cómo funciona**: los proyectos **no se configuran**: son los descubiertos
+de la sección «Proyecto integrador» de tus README (§5), con `kind:
+project`. Se busca por igualdad con id/nombre/repo y, si no, por fragmento;
+varios encajes → `matches`, nunca el primero que caiga. La ficha lleva el
+README **parseado** (título) y su contenido literal (con `nextOffset` si
+supera el límite, igual que `read`) más el esqueleto real del árbol:
+carpetas de primer nivel, soluciones (`.sln`/`.slnx`), proyectos `.csproj`
+y documentación.
+
+**Salida** (recortada)
+
+```json
+{
+  "ok": true,
+  "available": ["tiendadawapi-netcore", "tiendadawweb-netcore"],
+  "project": {
+    "id": "tiendadawweb-netcore",
+    "repo": "joseluisgs/TiendaDawWeb-NetCore",
+    "units": ["dwes-UD03"],
+    "readme": { "title": "Tienda WalaDaw", "totalLines": 96, "truncated": false, "content": "…" },
+    "structure": {
+      "folders": ["doc/", "TiendaDawWeb.Mvc/", "TiendaDawWeb.Shared/"],
+      "solutions": ["TiendaDawWeb.slnx"],
+      "projects": ["TiendaDawWeb.Mvc/TiendaDawWeb.Mvc.csproj"],
+      "docs": ["README.md", "doc/architecture.md"]
+    }
+  },
+  "matches": []
+}
+```
+
+---
+
+### 6.11 `get_assessment`
+
+**Para qué**: *"evalúa mi proyecto contra los RA y CCEE"* o *"corrígeme
+esta práctica"*. Antes costaba `list_outcomes` → `get_unit` →
+`list_documents` → `search` → `read` (seis o más llamadas).
+
+**Entrada**
+
+```json
+{ "unit": "dwes-UD03" }
+```
+
+**Cómo funciona**: junta en una llamada el **criterio** (RA y CCEE
+literales del README de la unidad, sin interpretar), el **entregable**
+(prácticas publicadas) y la **referencia** con la que comparar (carpetas de
+soluciones, índice de apuntes y proyectos de clase).
+
+**Límite honesto y a propósito**: el servidor no ve el código del alumno —
+es sin estado y solo lee material público. Este kit trae el patrón de
+clase; quien lee el código local y emite el veredicto criterio por criterio
+(citando el CCEE y el fichero de referencia) es el agente, según manda la
+skill de la unidad.
+
+**Salida** (recortada)
+
+```json
+{
+  "ok": true,
+  "unit": { "unit": "dwes-UD03", "module": "dwes", "title": "…", "repo": "joseluisgs/…-03-…" },
+  "outcomes": [
+    { "code": "RA2", "text": "…", "criteria": [{ "letter": "a", "text": "…" }] }
+  ],
+  "deliverables": { "practices": ["practicas/01-test.md"] },
+  "reference": {
+    "solutions": ["soluciones/06-ProductosIdentity/"],
+    "contents": [{ "path": "01-razor-fundamentos.md", "title": "…" }],
+    "projects": [{ "name": "…", "url": "https://github.com/joseluisgs/…" }]
+  }
 }
 ```
 

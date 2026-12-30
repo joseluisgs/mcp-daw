@@ -6,6 +6,9 @@ import { registerListDocuments } from "./tools/list-documents";
 import { registerGetUnit } from "./tools/get-unit";
 import { registerGetModule } from "./tools/get-module";
 import { registerListOutcomes } from "./tools/list-outcomes";
+import { registerGetPractice } from "./tools/get-practice";
+import { registerGetProject } from "./tools/get-project";
+import { registerGetAssessment } from "./tools/get-assessment";
 import { registerListUpdates } from "./tools/list-updates";
 
 // Fábrica del servidor MCP. createMcpHandler la llama en CADA petición
@@ -17,8 +20,10 @@ export function createServer(): McpServer {
     version: "0.1.0",
   });
 
-  // Herramientas cerradas en ocho: descubrir, navegar (módulo y unidad),
-  // evaluar (RA), buscar, leer y novedades.
+  // Herramientas cerradas en once: descubrir, navegar (módulo y unidad),
+  // evaluar (RA y kit de evaluación), material directo (práctica y
+  // proyecto), buscar, leer y novedades. Cada una reduce una cadena de
+  // llamadas que el agente hacía a mano.
   registerListSources(server);
   registerRead(server);
   registerSearch(server);
@@ -26,6 +31,9 @@ export function createServer(): McpServer {
   registerGetUnit(server);
   registerGetModule(server);
   registerListOutcomes(server);
+  registerGetPractice(server);
+  registerGetProject(server);
+  registerGetAssessment(server);
   registerListUpdates(server);
 
   return server;

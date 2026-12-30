@@ -68,6 +68,9 @@ De cada módulo se expone **todo lo que haya publicado**: la guía (índice, res
 | `get_unit` | ✅ disponible | Resumen de una unidad desde el README del profesor: contenidos, proyectos recomendados, vídeos y resultados de aprendizaje con sus criterios |
 | `get_module` | ✅ disponible | Resumen de un módulo desde su guía: unidades publicadas, resultados de aprendizaje y evaluación |
 | `list_outcomes` | ✅ disponible | Resultados de aprendizaje y criterios de evaluación de una unidad o módulo, tal como los describe el profesor |
+| `get_practice` | ✅ disponible | Enunciado directo de una práctica, test o cuestionario de una unidad, con el listado de prácticas y las carpetas de soluciones |
+| `get_project` | ✅ disponible | Ficha de un proyecto integrador: README completo y esqueleto real del repo (carpetas, soluciones, proyectos y documentación) |
+| `get_assessment` | ✅ disponible | Kit de evaluación de una unidad: RA y CCEE literales, prácticas entregables, soluciones de referencia, apuntes y proyectos de clase |
 | `list_documents` | ✅ disponible | Muestra los ficheros reales de una fuente (apuntes, soluciones, prácticas) sin inventarse rutas |
 | `search` | ✅ disponible | Busca dentro de los apuntes, presentaciones y código de una unidad |
 | `read` | ✅ disponible | Trae el contenido literal de un apunte, transparencia o código, con su URL para citarlo |
@@ -97,6 +100,11 @@ Es la misma dirección para todos: si tu asistente pide una URL, pega esa; si pi
 
 No pide usuario ni contraseña: solo expone material público del profesor.
 
+> 📖 **[Tutorial completo: configurar y usar el MCP](docs/tutorial-mcp.md)**
+> — instrucciones paso a paso para OpenCode, Claude Code, claude.ai,
+> ChatGPT, VS Code, Cursor y Antigravity, cómo verificar la conexión y qué
+> puedes pedirle.
+
 **Paso 2 · Carga la skill de tu unidad**
 
 La skill es el fichero de instrucciones que obliga a la IA a consultar el material antes de proponerte nada. Están en este repositorio, dentro de `skills/<módulo>/<unidad>/SKILL.md` (por ejemplo `skills/DWES/UD03/SKILL.md`): descarga la carpeta de tu unidad, dale el prefijo del módulo (`dwes-UD03`) para que no choque con la de otro módulo, y cárgala según tu asistente.
@@ -110,11 +118,15 @@ La skill es el fichero de instrucciones que obliga a la IA a consultar el materi
 
 - Copia la carpeta dentro de `.opencode/skills/` de tu proyecto (o en `~/.config/opencode/skills/` para todos tus proyectos). OpenCode la detecta sola; si quieres cargarla a mano, escribe en tu mensaje `@` seguido del nombre de la carpeta (por ejemplo `@dwes-UD03`).
 
-**ChatGPT, Copilot, Antigravity y los demás**
+**ChatGPT, Cursor, Antigravity, VS Code y los demás**
 
-- Si tu asistente no tiene skills, abre el `SKILL.md` de tu unidad, copia su contenido y pégalo como instrucciones personalizadas del chat o del proyecto. Hace exactamente lo mismo.
+- Estos asistente también entienden el estándar *Agent Skills*: copia la carpeta en su carpeta de skills (`.cursor/skills/`, `.agents/skills/`, `.github/skills/`…) o súbela como plugin en ZIP (ChatGPT, claude.ai), según el [tutorial de skills](docs/tutorial-skills.md). Si tu asistente no tuviera soporte de skills, abre el `SKILL.md` de tu unidad, copia su contenido y pégalo como instrucciones personalizadas del chat o del proyecto: hace exactamente lo mismo.
 
 > 💡 El nombre de la carpeta es el identificador de la skill: si lo cambias, cambia también la forma de invocarla.
+
+> 📖 **[Tutorial completo: configurar y usar las skills](docs/tutorial-skills.md)**
+> — dónde va la skill en cada asistente, cómo se invoca, cómo funciona sin
+> gastar contexto y cómo verificar que el agente la obedece.
 
 **Paso 3 · Pregunta con normalidad**
 
@@ -132,9 +144,20 @@ La IA, siguiendo la skill, hará esto:
 
 Ese orden no es opcional: hasta que no recorra los pasos, la skill no le deja proponer código.
 
+> 📖 **[Tutorial de ejemplos de uso](docs/tutorial-ejemplos.md)** — preguntas
+> reales que puedes copiar y pegar («haz un formulario como los de clase»,
+> «evalúa mi arquitectura», «¿qué RA y CCEE estoy aplicando?», simulacros de
+> examen…), con lo que hace por dentro y lo que vas a obtener.
+
 ## 📖 Documentación técnica
 
 Los apuntes de arquitectura del proyecto —qué hay dentro, cómo funciona cada herramienta, cómo se indexa el material y cuándo se actualiza lo que ve el agente— están en [docs/arquitectura.md](docs/arquitectura.md).
+
+Tutoriales para alumnos:
+
+- **[Configurar y usar el MCP](docs/tutorial-mcp.md)** — paso a paso en cada asistente (OpenCode, Claude Code, claude.ai, ChatGPT, VS Code, Cursor, Antigravity), verificación y solución de problemas.
+- **[Configurar y usar las skills](docs/tutorial-skills.md)** — conseguir la skill de tu unidad, instalarla en cada asistente, invocarla y verificar que el agente sigue el flujo.
+- **[Ejemplos de uso](docs/tutorial-ejemplos.md)** — veinte preguntas reales agrupadas por intención (codificar, repasar, trabajar con tu proyecto, preparar la evaluación y comprobar la honestidad de la IA), con la cadena de herramientas MCP que recorre cada una.
 
 ## ⛔ Lo que esta herramienta no hace
 
