@@ -197,8 +197,8 @@ de citar rutas que no existen para él.
 El README lista cuatro proyectos integradores (todos en el GitHub del
 profesor; ninguno vive dentro del repositorio de la unidad):
 
-- **`TiendaDawApi-NetCore`** — monolito de comercio electrónico en .NET 10 y
-  C# 14 («uso de APIs para el desarrollo de servicios backend»). Solución
+- **`TiendaDawApi-NetCore`** — monolito de comercio electrónico en .NET 11 y
+  C# 15 («uso de APIs para el desarrollo de servicios backend»). Solución
   `TiendaApi.slnx`: `TiendaApi.Api/` en capas dentro de un ensamblado
   (`Controllers/`, `Data/`, `Dtos/`, `Errors/`, `Exceptions/`, `GraphQL/`,
   `Infrastructures/` con un `*Config.cs` por preocupación, `Middleware/`,
@@ -206,7 +206,7 @@ profesor; ninguno vive dentro del repositorio de la unidad):
   `TiendaApi.Clients/` (cliente Blazor WebAssembly `ClientBlazor/` y clientes
   JS de GraphQL/SignalR/WebSocket) y `TiendaApi.Tests/` +
   `TiendaApi.Tests.E2E/`. Patrones: repository, Result
-  (`CSharpFunctionalExtensions`), DTOs + AutoMapper, FluentValidation en
+  nativo (`union Result<T, E>`, sin librería), DTOs + AutoMapper, FluentValidation en
   cascada, JWT + roles, Serilog, Polly, rate limiting, health checks,
   SignalR/WebSockets, GraphQL con HotChocolate, versionado de API
   (`Asp.Versioning`), caché Redis, BackgroundService. Documentación en
@@ -247,7 +247,8 @@ En `Transparencias/DWES/` hay un deck para esta unidad:
 - `UD02.md` — «Del primer endpoint a una API lista para producción»: cubre los
   puntos del temario con REST (400/409/422, 401 vs 403), minimal APIs con
   `MapGroup` y ficheros `.http`, pipeline donde «el orden importa», DI con
-  Scrutor, Result con `CSharpFunctionalExtensions`, DTOs con FluentValidation y
+  Scrutor, Result nativo (`union Result<T, E>`) con CSharpFunctionalExtensions
+  como alternativa, DTOs con FluentValidation y
   HATEOAS, `.env` y secretos, Docker multi-stage que excluye tests del build,
   Clean Architecture/CQRS/MediatR, ADR/MADR (ejemplo real: rate limiting
   nativo de .NET), EF Core (N+1, `AsNoTracking`, concurrencia optimista,
