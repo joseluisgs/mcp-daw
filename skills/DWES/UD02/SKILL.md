@@ -90,7 +90,7 @@ Todo publicado en la raíz del repositorio de la unidad:
 - `05-arquitectura-pipeline.md` — framework ASP.NET Core, arquitectura de una
   web API, pipeline HTTP, Kestrel, `Program.cs`.
 - `06-inyeccion-dependencias.md` — DI, tiempos de vida, constructores
-  primarios (C# 14), interfaces, registro en `Program.cs`.
+  primarios (C# 15), interfaces, registro en `Program.cs`.
 - `07-excepciones-patron-result.md` — modelado de dominio, excepciones en
   ASP.NET Core, patrón Result, union types (C# 15 / .NET 11).
 - `08-dtos-mapeadores-validaciones.md` — DTOs de request/response, mapeadores,
@@ -167,8 +167,8 @@ de citar rutas que no existen para él.
 ### Patrones, librerías y forma de testear (los de ESTA unidad)
 
 - **Patrones y arquitectura**: DI con tiempos de vida y constructores
-  primarios, patrón Result/ROP (`CSharpFunctionalExtensions`), DTOs con
-  mapeadores y FluentValidation, arquitectura en capas/onion/Clean,
+  primarios, patrón Result/ROP con `Result` nativo y union types (C# 15),
+  DTOs con mapeadores y FluentValidation, arquitectura en capas/onion/Clean,
   CQRS con MediatR, repository, middleware con `GlobalExceptionHandler`,
   caché cache-aside con `ICacheService`, API Gateway con YARP.
 - **Librerías clave de las soluciones** (de los `.csproj` de `soluciones/`):
@@ -176,7 +176,7 @@ de citar rutas que no existen para él.
   MongoDB (`MongoDB.Driver`, `MongoDB.EntityFrameworkCore`),
   `CassandraCSharpDriver`, `StackExchange.Redis` y
   `Microsoft.Extensions.Caching.StackExchangeRedis`, FluentValidation,
-  `CSharpFunctionalExtensions`, Scrutor, JWT
+  Scrutor, JWT
   (`Microsoft.AspNetCore.Authentication.JwtBearer`,
   `System.IdentityModel.Tokens.Jwt`) y OAuth con Google/Microsoft/GitHub
   (`AspNet.Security.OAuth.*`), BCrypt.Net-Next, SignalR, HotChocolate
@@ -264,6 +264,9 @@ En `Transparencias/DWES/` hay un deck para esta unidad:
 De la tabla «Errores comunes a evitar» del resumen (`32-resumen.md`) y del
 material de clase:
 
+- **Runtime async (.NET 11)**: en proyectos con async, activar en el
+  `.csproj`: `<Features>$(Features);runtime-async=on</Features>`; en
+  `net11.0` no hace falta `EnablePreviewFeatures`.
 - Asincronía: `await`, nunca `.Result`/`.Wait()`; nada de `async void`;
   `CancellationToken` en métodos asíncronos.
 - HTTP y datos: `IHttpClientFactory` en vez de `HttpClient` directo; CORS con

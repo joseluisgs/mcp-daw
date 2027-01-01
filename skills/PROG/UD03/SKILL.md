@@ -140,7 +140,7 @@ Ficheros `.md` en la raíz, con el README como índice:
 
 ### Patrones, librerías y forma de testear (los de ESTA unidad)
 
-- **Lenguaje**: C# 14 con Top-Level Statements; objetivo `net10.0` en los
+- **Lenguaje**: C# 15 con Top-Level Statements; objetivo `net11.0` en los
   proyectos de `soluciones/`.
 - **Librerías NuGet** (las primeras del módulo, con el tema de NuGet): paquetes
   usados en las soluciones — `Spectre.Console`, `Serilog.Sinks.Console`,

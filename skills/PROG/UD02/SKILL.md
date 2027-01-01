@@ -134,7 +134,7 @@ Ficheros `.md` en la raíz, con el README como índice:
 
 ### Patrones, librerías y forma de testear (los de ESTA unidad)
 
-- **Lenguaje**: C# 14 con Top-Level Statements; scripting
+- **Lenguaje**: C# 15 con Top-Level Statements; scripting
   (`dotnet run ejercicio.cs`) o proyecto; `Random`, `Thread.Sleep`, XMLDoc.
 - **Sin librerías NuGet**: las soluciones de esta unidad son ficheros `.cs`
   puros (estructurada, modular, tragaperras, cambio, primos, reloj digital,
