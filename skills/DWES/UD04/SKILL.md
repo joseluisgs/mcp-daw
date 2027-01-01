@@ -194,9 +194,10 @@ El README lista dos proyectos:
   `ClientBlazor.E2E` (Playwright); consumidor de las APIs y de los clientes
   JS de GraphQL/SignalR/WebSocket del mismo repositorio.
 - **`AulaChatNet`** (repo `AulaChat`) — «chat en tiempo real para el aula con
-  .NET 10, SignalR y Rx.NET, con el historial persistido en SQLite», con
+  .NET 11, SignalR y Rx.NET, con el historial persistido en SQLite», con
   estética de Discord y clientes para terminal, web (Blazor) y escritorio
-  (WPF). Solución `AulaChatNet.slnx`: `AulaChatNet.Server` (ASP.NET Core +
+  (WPF); errores de dominio con `Result` nativo (`union Result<T, E>`).
+  Solución `AulaChatNet.slnx`: `AulaChatNet.Server` (ASP.NET Core +
   SignalR, hub `/hubs/chat`, `GET /estadisticas`, `Hubs/`, `Services/`,
   `Persistencia/` con patrón repositorio y escritura *write-behind* por
   `Channel`, `Infrastructures/` con extensiones de arranque), `AulaChatNet.Shared`
