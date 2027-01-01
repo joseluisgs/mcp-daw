@@ -225,7 +225,9 @@ profesor; ninguno vive dentro del repositorio de la unidad):
   conjunto de microservicios (Catálogo, Pedidos, Identidad, Histórico,
   Almacenamiento, Email, Estadísticas, Backup, GraphQL) detrás de un
   **API Gateway con YARP**; bloque `BuildingBlocks/` (clientes Refit con
-  resiliencia y validación JWT) y `Services/*` cada uno con su `.Tests`.
+  resiliencia y validación JWT, y el `Result` nativo
+  (`union Result<T, E>`) compartido con `DomainError` closed) y `Services/*`
+  cada uno con su `.Tests`.
   `Catalog` escribe en PostgreSQL y lee desnormalizado en MongoDB. Librerías
   adicionales: `Yarp.ReverseProxy`, Refit; tests NUnit + Testcontainers por
   servicio.
