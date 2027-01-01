@@ -85,7 +85,7 @@ Todo publicado en la raíz del repositorio de la unidad:
   híbrido), quién pinta y quién ejecuta, ciclo de petición de componente,
   criterios de elección entre arquitecturas.
 - `02-modelo-unificado-blazor.md` — Razor en páginas/controladores vs Razor en
-  componentes; el modelo unificado de Blazor en .NET 10 con un solo proyecto y
+  componentes; el modelo unificado de Blazor en .NET 11 con un solo proyecto y
   varios modos de interactividad, prerender y scripts, cuándo elegir cada modo.
 - `03-anatomia-del-componente.md` — plantilla, estado, comportamiento,
   renderizado (por qué se vuelve a pintar), parámetros y ciclo de vida
@@ -156,7 +156,7 @@ Todo en `practicas/` (publicado):
   favoritos con store central, servicios de terceros en pantalla, biblioteca
   con ventana de escritorio (BlazorWebView), dueños del catálogo con
   Identity, pruebas de verdad, rendimiento medido, documentación,
-  accesibilidad y entrega. Tecnologías: .NET 10 + Blazor con el modelo
+  accesibilidad y entrega. Tecnologías: .NET 11 + Blazor con el modelo
   unificado de modos, Identity incluida con la plantilla `-au Individual`,
   repositorio en memoria, `System.Reactive` para la store, **bUnit** + NUnit
   + FluentAssertions + Moq para pruebas de componentes y stores, LibMan
@@ -174,7 +174,7 @@ material de código de la unidad son los proyectos asociados.
   WebAssembly, convivencia por capas, store central con Rx.NET,
   mashup con plan B, biblioteca de componentes compartida por huéspedes
   (web, WPF), autorización con `AuthorizeView`/`AuthorizeRouteView`.
-- **Librerías**: Blazor (`.NET 10`, C# 14), `System.Reactive` (stores y
+- **Librerías**: Blazor (`.NET 11`, C# 15), `System.Reactive` (stores y
   observables), bUnit (`bunit`) con NUnit + FluentAssertions + Moq,
   LibMan/npm para librerías de cliente, `Microsoft.AspNetCore.Components.WebView.Wpf`
   (huésped de escritorio), `Microsoft.AspNetCore.Components.WebAssembly`,
@@ -242,6 +242,9 @@ En `Transparencias/DWES/` hay un deck para esta unidad:
 De la tabla «Errores comunes a evitar» del resumen (`20-resumen.md`) y del
 material de clase:
 
+- **Runtime async (.NET 11)**: en proyectos con async, activar en el
+  `.csproj`: `<Features>$(Features);runtime-async=on</Features>`; en
+  `net11.0` no hace falta `EnablePreviewFeatures`.
 - Cada pantalla necesita `@page`; sin directiva de ruta no se puede pedir en
   la barra de direcciones.
 - Componente embebido que no obedece: falta `MapBlazorHub` o el script en la
