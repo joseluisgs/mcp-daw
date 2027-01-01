@@ -229,6 +229,9 @@ En `Transparencias/DWES/` hay un deck para esta unidad:
 De la tabla «Errores comunes a evitar» del resumen (`27-resumen.md`) y del
 material de clase:
 
+- **Runtime async (.NET 11)**: en proyectos con async, activar en el
+  `.csproj`: `<Features>$(Features);runtime-async=on</Features>`; en
+  `net11.0` no hace falta `EnablePreviewFeatures`.
 - `@model` en cada página: sin él la página se pinta y el handler no se
   ejecuta.
 - Orden fijo de middleware: `UseAuthentication` antes de `UseAuthorization`.

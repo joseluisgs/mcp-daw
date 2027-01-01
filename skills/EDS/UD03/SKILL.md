@@ -141,8 +141,8 @@ URL del repositorio cuando se sube:
 
 **Solución publicada**: `soluciones/task-manager/` con `task-manager.slnx`
 y el proyecto `task-manager/` (`task-manager.csproj`, `Program.cs`,
-`Tasks.cs`, `Utils.cs`, `README.md`). Es una app de consola en .NET 10
-(C# 14, nullable y warnings como errores) **sin dependencias NuGet y sin
+`Tasks.cs`, `Utils.cs`, `README.md`). Es una app de consola en .NET 11
+(C# 15, nullable y warnings como errores) **sin dependencias NuGet y sin
 tests**.
 
 ### Patrones, librerías y forma de testear (los de ESTA unidad)

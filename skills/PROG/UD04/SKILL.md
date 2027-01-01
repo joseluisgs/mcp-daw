@@ -150,7 +150,7 @@ Ficheros `.md` en la raíz, con el README como índice:
 
 ### Patrones, librerías y forma de testear (los de ESTA unidad)
 
-- **Lenguaje**: C# orientado a objetos completo; objetivo `net10.0` en las
+- **Lenguaje**: C# orientado a objetos completo; objetivo `net11.0` en las
   soluciones.
 - **Patrones de la unidad**: Singleton, Lazy, fábricas, Builder, Fachada,
   inyección por constructor, además de composición frente a herencia.

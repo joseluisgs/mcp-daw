@@ -82,7 +82,7 @@ Ficheros `.md` en la raíz, con el README como índice:
   estrategias de diseño (divide y vencerás, abstracción) y paradigmas
   (imperativo, estructurado, modular, POO, funcional, declarativo).
 - `02-entorno-dotnet.md` — qué es .NET, instalación y verificación del SDK,
-  la CLI (`dotnet new`, `build`, `run`, `sl`), **scripting en C# 14**
+  la CLI (`dotnet new`, `build`, `run`, `sl`), **scripting en C# 15**
   (`dotnet run fichero.cs` sin proyecto), NuGet e IDEs.
 - `03-soluciones-proyectos.md` — solución vs. proyecto, estructura de
   carpetas, `.slnx`, crear con la CLI y compilar/ejecutar/limpiar.
@@ -133,8 +133,8 @@ Ficheros `.md` en la raíz, con el README como índice:
 
 ### Patrones, librerías y forma de testear (los de ESTA unidad)
 
-- **Lenguaje**: C# 14 con Top-Level Statements, nullable habilitado,
-  interpolación de cadenas, `using static`. Objetivo `net10.0` en los
+- **Lenguaje**: C# 15 con Top-Level Statements, nullable habilitado,
+  interpolación de cadenas, `using static`. Objetivo `net11.0` en los
   proyectos de ejemplo.
 - **Sin librerías NuGet**: las soluciones de esta unidad no referencian
   paquetes externos (la instalación con NuGet se ve en la UD03).

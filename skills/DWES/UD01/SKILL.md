@@ -111,7 +111,8 @@ del repositorio de la unidad:
 - `14-ficheros-formatos.md` — `IDisposable` y `using`, `System.IO`, streams,
   CSV con CsvHelper, JSON con System.Text.Json.
 - `15-rop-result.md` — límites de las excepciones, union types, errores de
-  dominio, el tipo `Result` y CSharpFunctionalExtensions.
+  dominio, ROP con `Result` nativo (`union Result<T, E>`, lo recomendado) y
+  con librería (`CSharpFunctionalExtensions`).
 - `16-concurrencia-asincronia.md` — sincronía vs asincronía, E/S, `async/await`,
   `Task` y `Task<T>`.
 - `17-programacion-reactiva.md` — flujos fríos (`IAsyncEnumerable`) y calientes
@@ -160,7 +161,8 @@ Todo en `practicas/` (publicado):
   tiempos.
 - `06-repositorio_remoto.md` — servicio con almacenamiento local y remoto:
   caché (`Microsoft.Extensions.Caching.Memory`), EF Core + SQLite, cliente
-  HTTP tipado con Refit, errores con `CSharpFunctionalExtensions`, Serilog,
+  HTTP tipado con Refit, errores con `Result` nativo (`union Result<T, E>`),
+  Serilog,
   notificaciones con `System.Reactive`, `BackgroundService` de sincronización
   y tests con NUnit + Moq + FluentAssertions; opcional con Docker Compose
   (PostgreSQL y Redis).
@@ -176,10 +178,11 @@ publicada (está excluida del repositorio).
 
 - **Patrones y arquitectura**: inyección de dependencias con contenedor
   (ciclos de vida), Service Locator como anti-patrón, repository, service,
-  factory, decorator, Clean Architecture, patrón Result/ROP frente a
-  excepciones, caché en varios niveles (cache-aside).
+  factory, decorator, Clean Architecture, patrón Result/ROP con union
+  types nativos (`union Result<T, E>`) frente a excepciones, caché en
+  varios niveles (cache-aside).
 - **Librerías clave de las soluciones**: `Microsoft.Extensions.DependencyInjection`
-  y `Scrutor` (registro por escaneo), `CSharpFunctionalExtensions`, `Refit` +
+  y `Scrutor` (registro por escaneo), `Refit` +
   `Refit.HttpClientFactory`, `System.Reactive`, CsvHelper,
   `Microsoft.Data.Analysis`, `Microsoft.Extensions.Caching.Memory`,
   EF Core (proveedores `Sqlite`, `Npgsql.EntityFrameworkCore.PostgreSQL`,
@@ -240,6 +243,9 @@ checklist de supervivencia, y marcan avisos con bloques de advertencia/nota.
 De la tabla «Errores comunes a evitar» del resumen de la unidad (`25-resumen.md`)
 y del material de clase:
 
+- **Runtime async (.NET 11)**: en proyectos con async, activar en el
+  `.csproj`: `<Features>$(Features);runtime-async=on</Features>`; en
+  `net11.0` no hace falta `EnablePreviewFeatures`.
 - **Asincronía**: siempre `await`, nunca `.Result`/`.Wait()`; nada de
   `async void` en servicios (usar `async Task`); pasar `CancellationToken`.
 - **HTTP**: `HttpClient` directo causa *socket exhaustion* →
